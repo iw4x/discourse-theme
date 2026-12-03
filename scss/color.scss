@@ -62,3 +62,22 @@
   color: var(--primary-medium);
   opacity: 1;
 }
+
+// Core colors the counts that it marks as hot (the edit count on a post
+// and the view count in the topic list) with three fixed oranges and
+// makes them !important. On our light background the brightest one
+// reaches only 2.4:1. So we replace them, with !important as well, by
+// oranges that reach 7:1 in each scheme and keep their order from the
+// hottest to the coldest.
+//
+@each $level, $light, $dark
+  in (high, #7c2d12, #fb923c), (med, #704219, #d6a06b),
+  (low, #5f4b39, #c8a27a)
+{
+  .heatmap-#{$level},
+  .heatmap-#{$level} a,
+  .heatmap-#{$level} .d-icon,
+  .heatmap-#{$level} .d-button-label {
+    color: light-dark($light, $dark) !important;
+  }
+}
