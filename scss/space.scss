@@ -1,0 +1,11 @@
+// Spacing.
+//
+// Core derives nearly all its gaps and paddings from a single 4px unit (--space
+// with --space-1 to --space-12 being its multiples), which leaves controls
+// and topic list rows tightly packed. We raise the unit to 6px, which grows
+// all the derived spacing by half. Note that spacing that core specifies in
+// fixed values is not affected and is handled in the component styles.
+//
+:root {
+  --space: 6px;
+}
