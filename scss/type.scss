@@ -1,22 +1,24 @@
 // Text sizes and line heights.
 //
-// Core sets the root font size from the user's text size preference (16px
-// by default, 13px to 20px otherwise) and derives all the other sizes from
-// it using a modular scale. Its smaller steps go down to about 12px and are
-// used for things like post dates and column headings. This is too small to
-// read comfortably and, according to Rello and Baeza-Yates, readers with
-// dyslexia do noticeably better at 18px. So we shift the whole preference
-// range up by 2px, which makes 18px the default (users can still pick
-// anything from 16px to 22px).
+// Core sets the root font size from the user's text size preference
+// (16px by default, 13px to 20px otherwise) and derives all the other
+// sizes from it using a modular scale. Its smaller steps go down to
+// about 12px and are used for things like post dates and column
+// headings. This is too small to read comfortably and, according to
+// Rello and Baeza-Yates, readers with dyslexia do noticeably better at
+// 18px. So we shift the whole preference range up by 2px, which makes
+// 18px the default (users can still pick anything from 16px to 22px).
 //
-// We also clamp the scale so that it never goes more than one step below
-// the base size. At the default size this step is 16px, which becomes the
-// smallest text on the forum. Note that this merges the smaller steps so
-// that text that core sets two sizes apart ends up the same size. Where the
-// difference carries meaning, we keep it with weight and color.
+// We also clamp the scale so that it never goes more than one step
+// below the base size. At the default size this step is 16px, which
+// becomes the smallest text on the forum. Note that this merges the
+// smaller steps so that text that core sets two sizes apart ends up
+// the same size. Where the difference carries meaning, we keep it with
+// weight and color.
 //
-// Body text gets the line height of 1.5, which is the minimum WCAG requires
-// at level AAA (1.4.8). Headings and other large text use 1.3.
+// Body text gets the line height of 1.5, which is the minimum WCAG
+// requires at level AAA (1.4.8). Headings and other large text use
+// 1.3.
 //
 :root {
   --base-font-size-smallest: 1em;

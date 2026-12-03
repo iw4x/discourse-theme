@@ -1,16 +1,17 @@
 // Keyboard focus.
 //
-// Core draws focus in several ways depending on the component (an outline on
-// inputs, a background change on menu rows, a box shadow on some buttons).
-// WCAG 2.2 at level AAA wants an indicator that is at least as large as a 2px
-// outline around the element and changes contrast by at least 3:1 (2.4.13).
-// So we draw the same ring everywhere: a 3px outline in the accent color at a
-// 3px offset, which is also how the IW4x website shows focus. The accent
-// reaches more than 7:1 against the background in both schemes.
+// Core draws focus in several ways depending on the component (an
+// outline on inputs, a background change on menu rows, a box shadow on
+// some buttons). WCAG 2.2 at level AAA wants an indicator that is at
+// least as large as a 2px outline around the element and changes
+// contrast by at least 3:1 (2.4.13). So we draw the same ring
+// everywhere: a 3px outline in the accent color at a 3px offset, which
+// is also how the IW4x website shows focus. The accent reaches more
+// than 7:1 against the background in both schemes.
 //
-// Core suppresses outlines in a number of component styles, some of them
-// with rather specific selectors, and fighting each of those would be
-// fragile. So we make the ring !important.
+// Core suppresses outlines in a number of component styles, some of
+// them with rather specific selectors, and fighting each of those
+// would be fragile. So we make the ring !important.
 //
 :root {
   --d-input-focused-color: var(--tertiary);

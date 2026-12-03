@@ -1,13 +1,13 @@
 // Control size.
 //
-// WCAG 2.2 at level AAA wants every pointer target to be at least 44px by
-// 44px (2.5.5). Core sizes buttons and inputs from their padding and font
-// size, which at our type scale comes close but stays a few pixels short.
-// So we set the minimum directly. Buttons with only an icon get the same
-// minimum width so that they end up square.
+// WCAG 2.2 at level AAA wants every pointer target to be at least 44px
+// by 44px (2.5.5). Core sizes buttons and inputs from their padding and
+// font size, which at our type scale comes close but stays a few pixels
+// short. So we set the minimum directly. Buttons with only an icon get
+// the same minimum width so that they end up square.
 //
-// Note that links in text and in lists are not covered here. They are sized
-// in the component styles together with the rows that hold them.
+// Note that links in text and in lists are not covered here. They are
+// sized in the component styles together with the rows that hold them.
 //
 .btn,
 .select-kit .select-kit-header,
