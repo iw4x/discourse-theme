@@ -1,0 +1,12 @@
+{
+  "name": "IW4x",
+  "component": false,
+  "authors": "IW4x",
+  "about_url": "https://github.com/iw4x/discourse-theme",
+  "license_url": "https://github.com/iw4x/discourse-theme/blob/main/LICENSE.md",
+  "theme_version": "0.0.1",
+  "minimum_discourse_version": null,
+  "maximum_discourse_version": null,
+  "assets": {},
+  "modifiers": {}
+}
