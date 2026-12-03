@@ -1,6 +1,7 @@
 import { on } from "@ember/modifier";
 import PostMetaDataDate from "discourse/components/post/meta-data/date";
 import { relativeAge } from "discourse/lib/formatter";
+import { and } from "discourse/truth-helpers";
 import DRelativeDate from "discourse/ui-kit/d-relative-date";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
