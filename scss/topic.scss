@@ -25,7 +25,15 @@
 // On desktop core puts the user title on the same line as the name,
 // where it competes with the name and the badge that marks staff. We
 // move it under the name, as core already does on phones, so that the
-// two stack next to the avatar with the name level with its top.
+// two stack next to the avatar.
+//
+// Core then aligns the header with the avatar's top edge and leaves
+// the two lines a bit taller than the avatar, so they sit a few pixels
+// off its center. We give the header the avatar's height (48px), set
+// the two lines tight enough to fit in it, and center everything in
+// the header on it. On desktop the post's body starts higher than the
+// avatar (core pads them with --space-3 and --space-4), so we move the
+// header down by the difference.
 //
 // Note that the post date link is inline by default. In our tests a
 // click just past the date's right edge then missed the link
@@ -42,6 +50,11 @@
   }
 }
 
+.desktop-view .topic-meta-data {
+  margin-block-start: calc(var(--space-4) - var(--space-3));
+  padding-block-end: 0;
+}
+
 .desktop-view .topic-meta-data .names {
   flex-wrap: wrap;
 
@@ -51,6 +64,13 @@
 }
 
 .topic-meta-data {
+  min-block-size: 48px;
+  align-items: center;
+
+  .names {
+    line-height: var(--line-height-medium);
+  }
+
   .post-info a {
     @include target-area;
     display: inline-block;
