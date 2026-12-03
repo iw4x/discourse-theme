@@ -6,3 +6,4 @@ en:
   post_edits:
     one: "%{count} edit, post edit history"
     other: "%{count} edits, post edit history"
+  more_actions: "More topic actions"
