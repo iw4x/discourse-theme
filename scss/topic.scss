@@ -35,6 +35,11 @@
 // avatar (core pads them with --space-3 and --space-4), so we move the
 // header down by the difference.
 //
+// On wider screens core keeps a long post's avatar in view while the
+// post scrolls past, with the avatar stuck under the header. The avatar
+// then drifts away from the header that we center on it above, so we
+// keep it in place at the post's top.
+//
 // Note that the post date link is inline by default. In our tests a
 // click just past the date's right edge then missed the link
 // (Firefox), so we make the links in the post info inline blocks.
@@ -48,6 +53,11 @@
   .title-wrapper .topic-category {
     margin-block-start: var(--space-3);
   }
+}
+
+.topic-post.sticky-avatar > article > .row > .topic-avatar {
+  position: static;
+  margin-block-end: 0;
 }
 
 .desktop-view .topic-meta-data {
