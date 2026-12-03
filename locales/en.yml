@@ -3,3 +3,6 @@ en:
     description: "TODO"
     settings:
       example_setting: "A description of a setting."
+  post_edits:
+    one: "%{count} edit, post edit history"
+    other: "%{count} edits, post edit history"
