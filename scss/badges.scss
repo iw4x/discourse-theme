@@ -1,0 +1,12 @@
+// Category badges.
+//
+// A category badge is a link that is only as tall as its text, so it
+// gets a 44px target area (see target.scss). Core clips the badge's
+// wrapper to cut long names short with an ellipsis, which would also
+// clip that area. The name inside the badge cuts itself short as well,
+// so we let the wrapper overflow.
+//
+.badge-category__wrapper {
+  @include target-area;
+  overflow: visible;
+}
