@@ -16,15 +16,16 @@
 //
 // The author's name is the exception to the target areas. Core cuts
 // long names short by clipping the name's container, which would clip
-// the area as well. So on desktop we make the header row 44px tall and
-// give the name's link the full 44px in both directions.
+// the area as well, and a 44px name would push the user title below
+// the avatar. So we rely on the avatar, which links to the same
+// profile and is at least 44px in both directions. WCAG allows a
+// smaller target when an equivalent one on the page has the full size
+// (2.5.5).
 //
-// On phones core stacks the name and the user title next to the avatar
-// with the name level with the avatar's top. A 44px name there pushes
-// the title below the avatar and breaks that alignment. So on phones
-// we keep core's layout and rely on the avatar, which links to the
-// same profile and is 48px in both directions. WCAG allows a smaller
-// target when an equivalent one on the page has the full size (2.5.5).
+// On desktop core puts the user title on the same line as the name,
+// where it competes with the name and the badge that marks staff. We
+// move it under the name, as core already does on phones, so that the
+// two stack next to the avatar with the name level with its top.
 //
 // Note that the post date link is inline by default. In our tests a
 // click just past the date's right edge then missed the link
@@ -42,19 +43,10 @@
 }
 
 .desktop-view .topic-meta-data .names {
-  min-block-size: 44px;
-  align-items: center;
+  flex-wrap: wrap;
 
-  span.first {
-    align-self: stretch;
-    align-items: center;
-  }
-
-  a {
-    display: flex;
-    align-items: center;
-    min-block-size: 44px;
-    min-inline-size: 44px;
+  .user-title {
+    flex-basis: 100%;
   }
 }
 
