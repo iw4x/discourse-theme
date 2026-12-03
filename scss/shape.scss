@@ -1,0 +1,31 @@
+// Corners.
+//
+// The IW4x website uses square corners throughout and so do we. Core takes
+// most radii from the tokens below so zeroing them is enough to square
+// nearly everything.
+//
+:root {
+  --token-radius-small: 0;
+  --token-radius-normal: 0;
+  --token-radius-large: 0;
+  --token-radius-full: 0;
+
+  --d-border-radius: 0;
+  --d-border-radius-large: 0;
+  --d-button-border-radius: 0;
+  --d-input-border-radius: 0;
+  --d-nav-pill-border-radius: 0;
+  --d-tag-border-radius: 0;
+  --d-post-control-border-radius: 0;
+  --category-badge-border-radius: 0;
+}
+
+// Core rounds avatars and the topic timeline handle with fixed values that
+// bypass the tokens, so we square them explicitly.
+//
+img.avatar,
+.avatar-wrapper,
+.avatar-flair,
+.timeline-container .topic-timeline .timeline-handle {
+  border-radius: 0 !important;
+}
