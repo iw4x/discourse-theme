@@ -1,0 +1,13 @@
+// Post content.
+//
+// Links in a post differ from the text around them only in color,
+// which does not help readers who cannot tell the colors apart (WCAG
+// 1.4.1). So we underline them, offset from the text the same way as
+// the IW4x website does. Mentions and hashtags are drawn as chips that
+// already set them apart, and a heading's anchor link only shows on
+// hover, so those keep their look.
+//
+.cooked a:not(.mention, .mention-group, .hashtag-cooked, .anchor) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
