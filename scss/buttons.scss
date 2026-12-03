@@ -1,0 +1,30 @@
+// Primary buttons.
+//
+// Core fills primary buttons with the link color, which in our light
+// scheme is a dark green. The IW4x website fills them with its lime
+// accent in both schemes, sets the label in near black, and darkens
+// the lime on hover. We follow it. The label reaches 12.9:1 against
+// the fill, well above the 7:1 that WCAG asks for at level AAA.
+//
+// A lime fill on the light background is barely distinguishable from
+// it, while WCAG wants a control's edge at 3:1 against its
+// surroundings (1.4.11). So, as the website does, we give the button a
+// border in the link color, which reaches 8:1 in the light scheme and
+// matches the fill in the dark one.
+//
+:root {
+  --iw4x-lime-400: oklch(84.1% 0.238 128.85);
+  --iw4x-lime-500: oklch(76.8% 0.233 130.85);
+  --iw4x-neutral-950: oklch(14.5% 0 none);
+
+  --d-button-primary-text-color: var(--iw4x-neutral-950);
+  --d-button-primary-text-color--hover: var(--iw4x-neutral-950);
+  --d-button-primary-icon-color: var(--iw4x-neutral-950);
+  --d-button-primary-icon-color--hover: var(--iw4x-neutral-950);
+  --d-button-primary-bg-color: var(--iw4x-lime-400);
+  --d-button-primary-bg-color--hover: var(--iw4x-lime-500);
+}
+
+.btn.btn-primary {
+  border-color: var(--tertiary);
+}
