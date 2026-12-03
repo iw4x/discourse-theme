@@ -1,0 +1,33 @@
+// Text and icon colors.
+//
+// Core derives its greys (--primary-100 to --primary-900 as well as
+// --primary-medium and --primary-high) from the palette and uses several of
+// them for secondary text such as post dates and input hints. With our
+// palettes some of these end up below 7:1 against the background, which is
+// what WCAG 2.2 requires for text at level AAA (1.4.6). So we override the
+// greys that are used for text and icons with values that reach 7:1 in each
+// scheme while keeping them ordered from darker to lighter.
+//
+// Note that --primary-300 is used for input borders and other control edges
+// which only need 3:1 (1.4.11). We use the lightest value that still reaches
+// it.
+//
+// Note also that light-dark() picks the value according to the scheme that
+// the palette declares (this is also how core's tokens are defined).
+//
+:root {
+  --primary-300: light-dark(#808080, #666666);
+  --primary-400: light-dark(#525252, #a3a3a3);
+  --primary-500: light-dark(#525252, #a3a3a3);
+  --primary-600: light-dark(#4d4d4d, #adadad);
+  --primary-700: light-dark(#404040, #bdbdbd);
+  --primary-800: light-dark(#333333, #d4d4d4);
+
+  --primary-medium: var(--primary-600);
+  --primary-high: var(--primary-800);
+}
+
+::placeholder {
+  color: var(--primary-medium);
+  opacity: 1;
+}
