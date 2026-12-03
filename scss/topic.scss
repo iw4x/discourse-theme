@@ -1,0 +1,72 @@
+// Topic page.
+//
+// The links around the posts are small. Above the posts there are the
+// topic title and its category badge. Each post's header has the
+// author's name and the post date, and the timeline beside the posts
+// has dates as well. Each of these links gets a 44px target area (see
+// target.scss).
+//
+// Some of them sit too close together for two such areas. The category
+// badge sits right under the title, and the post date sits right after
+// the button that shows the post's edit history. So we move the badge
+// and the date away from their neighbors far enough for the two areas
+// to sit side by side without overlapping. The edit history button
+// shows only an icon with a count and gets the 44px minimum width that
+// other buttons with only an icon have (see controls.scss).
+//
+// The author's name is the exception to the target areas. Core cuts
+// long names short by clipping the name's container, which would clip
+// the area as well. So we make the header row 44px tall and give the
+// name's link the full 44px in both directions.
+//
+// Note that the post date link is inline by default. In our tests a
+// click just past the date's right edge then missed the link
+// (Firefox), so we make the links in the post info inline blocks.
+//
+#topic-title {
+  .fancy-title,
+  .badge-category__wrapper {
+    @include target-area;
+  }
+
+  .title-wrapper .topic-category {
+    margin-block-start: var(--space-3);
+  }
+}
+
+.topic-meta-data {
+  .names {
+    min-block-size: 44px;
+    align-items: center;
+
+    span.first {
+      align-self: stretch;
+      align-items: center;
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      min-block-size: 44px;
+      min-inline-size: 44px;
+    }
+  }
+
+  .post-info a {
+    @include target-area;
+    display: inline-block;
+  }
+
+  .post-info .btn {
+    min-inline-size: 44px;
+  }
+
+  .post-info.post-date {
+    margin-inline-start: var(--space-3);
+  }
+}
+
+.topic-timeline :is(.start-date, .now-date) {
+  @include target-area;
+  z-index: 1;
+}
