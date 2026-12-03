@@ -29,6 +29,35 @@
   --primary-high: var(--primary-800);
 }
 
+// Besides the greys above, core derives a set of combined colors, each
+// of which takes a grey from the text color in the light scheme and a
+// grey from the background color in the dark one. Core computes these
+// on the server, so they keep the original greys and stay below 7:1 in
+// at least one scheme. Core also uses --primary-low-mid as a text color
+// in many places, even though its value is a light grey meant for
+// borders. We point all of them at the greys above. The header derives
+// a separate set of greys from the header colors, and we treat those
+// the same way.
+//
+// Note that this makes the borders that use --primary-low-mid darker.
+// They still read as borders, and it seems a fair price for text that
+// reaches 7:1 everywhere.
+//
+:root {
+  --primary-low-mid: var(--primary-500);
+  --primary-med-or-secondary-med: var(--primary-medium);
+  --primary-med-or-secondary-high: var(--primary-medium);
+  --primary-high-or-secondary-low: var(--primary-high);
+  --primary-low-mid-or-secondary-high: var(--primary-low-mid);
+
+  --header_primary-low-mid: var(--primary-500);
+  --header_primary-medium: var(--primary-600);
+  --header_primary-high: var(--primary-800);
+
+  --danger-medium: var(--danger);
+  --d-sidebar-suffix-color: var(--tertiary);
+}
+
 ::placeholder {
   color: var(--primary-medium);
   opacity: 1;
