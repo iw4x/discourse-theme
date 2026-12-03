@@ -1,0 +1,55 @@
+// Categories page.
+//
+// Each category's name is the link that readers want, yet it is only
+// as tall as its text. We stretch its target over the whole category
+// the same way as the topic titles in the topic list: over the cell
+// that holds the name and the description on desktop and over the
+// whole card on phones. The links to the new topics and to the topic
+// count are raised above the stretched area and get a 44px target
+// area (see target.scss).
+//
+// On phones core draws each category as a card with a rule above and
+// below it, another rule above its topic count, and a wide gap to the
+// next card. With the cards stacked that reads as a run of doubled
+// rules. We keep only the rule below each card and close the gap, so
+// a single rule separates one category from the next.
+//
+.category-list {
+  td.category {
+    position: relative;
+  }
+
+  .category-title-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  :is(.category__badges, .category-topics-count) a {
+    @include target-area;
+    z-index: 1;
+  }
+}
+
+.mobile-view .category-list .category-list-item {
+  position: relative;
+  margin: 0;
+  padding-block: var(--space-3);
+  border-block-start: none !important;
+
+  // Core builds each card from a topic list table, so the stretching
+  // in topic-list.scss would hold the name's area to the heading cell
+  // that contains it.
+  //
+  .main-link {
+    position: static;
+  }
+
+  .category-description {
+    border-block-end: none;
+  }
+
+  > footer {
+    border-block-start: none;
+  }
+}
