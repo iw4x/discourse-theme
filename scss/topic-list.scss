@@ -1,0 +1,53 @@
+// Topic list.
+//
+// The topic title is the link that most readers want from a row, yet
+// it is only as large as its text. We stretch its target over the
+// whole cell that holds the title so that a click anywhere in that
+// cell opens the topic. The other links in the cell (the category
+// badge, the tags, the unread counts) are raised above the stretched
+// area so that they still receive their clicks.
+//
+// On phones core puts the whole row into a single cell and keeps the
+// title in a separate block above the other links. There we stretch
+// the title over the entire row. The reply count and the date of the
+// last post sit on the right with one above the other. They are close
+// enough for their target areas to overlap, so we move the line with
+// the date further down, which puts the two areas next to each other,
+// and give the row more padding to match.
+//
+// Every other link and button in the list, including the column
+// headings that sort it, gets a 44px target area (see target.scss).
+//
+.topic-list {
+  .main-link {
+    position: relative;
+
+    a.title::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  .topic-list-item :is(a, button):not(.title),
+  th button,
+  .bulk-select {
+    @include target-area;
+    z-index: 1;
+  }
+}
+
+.mobile-view .topic-list .topic-list-item {
+  > td {
+    position: relative;
+    padding-block: var(--space-3);
+  }
+
+  .main-link {
+    position: static;
+  }
+
+  .topic-item-stats {
+    margin-block-start: var(--space-4);
+  }
+}
