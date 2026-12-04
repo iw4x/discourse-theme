@@ -169,11 +169,13 @@
     margin: 0;
   }
 
-  // The current status reads as the setting's value, much like the
-  // username above it. So we put it on a separate line and the button
-  // that edits it under it. When no status is set, the line says so.
+  // The username and the status read as the values of their settings.
+  // So each stands on a separate line as plain text, with the button
+  // that changes it under it. When no status is set, the line says so.
+  // Note that core lays the username out the same way while the user
+  // edits it (the field first, the buttons under it).
   //
-  .pref-user-status .controls {
+  :is(.pref-username, .pref-user-status) > .controls {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -181,17 +183,6 @@
   .select-kit.combo-box {
     inline-size: 26rem;
     max-inline-size: 100%;
-  }
-
-  .username-preference__current-username {
-    display: inline-flex;
-    align-items: center;
-    flex: 1 1 14rem;
-    box-sizing: border-box;
-    min-block-size: 44px;
-    max-inline-size: 26rem;
-    padding-inline: var(--space-2);
-    border: 1px solid var(--content-border-color);
   }
 
   > :is(.pref-email, .pref-associated-accounts) {
