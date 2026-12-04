@@ -292,7 +292,9 @@
   // The table then runs past the panel's edge, and at 400% zoom past
   // the page's (WCAG 1.4.10). We draw each day as a row that wraps: the
   // day's name in a fixed column, then the hours in narrower dropdowns.
-  // Core also repeats our hint above the table, so we hide that line.
+  // The table stands apart from the checkbox above it by a row's
+  // padding. Core also repeats our hint above the table, so we hide
+  // that line.
   //
   .notification-schedule {
     > .instruction {
@@ -302,7 +304,7 @@
     .notification-schedule-table {
       display: block;
       inline-size: 100%;
-      margin-block-start: var(--space-2);
+      margin-block-start: var(--space-4);
       border: none;
     }
 
