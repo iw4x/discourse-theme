@@ -1,21 +1,23 @@
-// Account preferences.
+// Preferences.
 //
-// The account tab opens with the tab's name and a card with the
-// user's picture, followed by sections that each start with a heading.
-// We insert all of these (see preferences-account.gjs). We draw the
-// card and each section as a panel. A section's heading and each of
-// core's groups that follow it become the panel's rows and a rule
-// separates the rows. The panels span the page's whole width, with a
-// fixed gap between them, and the tab's name stands above them without
-// a border.
+// A tab opens with the tab's name, followed by sections that each
+// start with a heading, and on the account tab a card with the user's
+// picture comes between the two. We insert all of these and mark the
+// tabs that we lay out this way (see preferences.gjs). We draw the card
+// and each section as a panel. A section's heading and each of core's
+// groups that follow it become the panel's rows and a rule separates
+// the rows. The panels span the page's whole width, with a fixed gap
+// between them, and the tab's name stands above them without a border.
 //
-// In the sections for the email addresses and the linked accounts the
-// rows are the addresses and the accounts themselves, with rules that
-// run across the whole panel. The section's heading already names
-// them, so the group's label would only repeat it. We keep that label
-// for assistive technology and hide it from view. The email group's
-// instructions move into the section's description and we hide them
-// as well.
+// Some groups hold a list, such as the email addresses and the
+// recently used devices. Others hold a few buttons that each do one
+// thing, such as the password's. In these groups each entry and each
+// button becomes a row, with rules that run across the whole panel.
+// The section's heading already names the group, so the group's label
+// would only repeat it. We keep that label for assistive technology
+// and hide it from view. We move the group's instructions into the
+// section's description. Where they belong to one button, they move
+// into that button's row instead. Core's copy is hidden as well.
 //
 // Inside a row the setting's name comes first, then its instructions,
 // then the control, so a reader meets the description before acting
@@ -34,7 +36,7 @@
 // with the page's width, so that at 400% zoom the rows keep enough
 // room for a name next to its button (WCAG 1.4.10).
 //
-.user-preferences .form-vertical:has(> .pref-username) {
+.user-preferences .form-vertical.preferences-panels {
   --preferences-panel-inset: clamp(var(--space-2), 4%, var(--space-5));
   display: flex;
   flex-direction: column;
@@ -164,9 +166,15 @@
     margin: 0;
   }
 
+  // Core keeps a button's label on one line, and at 400% zoom the
+  // longer labels (Manage Two-Factor Authentication) run past the
+  // page's right edge (WCAG 1.4.10). We let them wrap.
+  //
   .btn {
     min-block-size: 44px;
+    max-inline-size: 100%;
     margin: 0;
+    white-space: normal;
   }
 
   // The current status reads as the setting's value. So it stands on a
@@ -179,7 +187,7 @@
   }
 
   // The username is a field that keeps core's editing state (see
-  // preferences-account.gjs). The buttons that save and cancel a new
+  // preferences.gjs). The buttons that save and cancel a new
   // name sit under the field and show only once the name has changed.
   // We hide the line that core shows outside the editing state, since
   // we add the same line for the field.
@@ -241,7 +249,14 @@
     max-inline-size: 100%;
   }
 
-  > :is(.pref-email, .pref-associated-accounts) {
+  > :is(
+      .pref-email,
+      .pref-associated-accounts,
+      .pref-password,
+      .pref-passkeys,
+      .pref-second-factor,
+      .pref-auth-tokens
+    ) {
     gap: 0;
     padding: 0;
 
@@ -353,6 +368,100 @@
         background: var(--d-button-default-bg-color--hover);
         color: var(--d-button-default-text-color--hover);
       }
+    }
+  }
+
+  // A row that holds a button and the line that we put next to it (see
+  // preferences.gjs).
+  //
+  > :is(.pref-password, .pref-passkeys, .pref-second-factor) {
+    > .instructions {
+      display: none;
+    }
+
+    > .controls {
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      padding: var(--space-3) var(--preferences-panel-inset);
+
+      + .controls {
+        border-block-start: 1px solid var(--content-border-color);
+      }
+    }
+  }
+
+  .preferences-row {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+
+    p {
+      margin: 0;
+    }
+
+    p:empty {
+      display: none;
+    }
+  }
+
+  .preferences-row__title {
+    font-weight: bold;
+  }
+
+  .preferences-row__description {
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+
+  .pref-passkeys__rows:has(> *) {
+    padding: var(--space-3) var(--preferences-panel-inset);
+  }
+
+  > .control-group.pref-auth-tokens {
+    > .instructions {
+      display: none;
+    }
+
+    .row.auth-token {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--space-3);
+      margin: 0;
+      padding: var(--space-3) var(--preferences-panel-inset);
+      border: none;
+
+      + .row.auth-token {
+        border-block-start: 1px solid var(--content-border-color);
+      }
+    }
+
+    .auth-token-first {
+      grid-area: 1 / 1;
+      font-weight: bold;
+    }
+
+    .auth-token-second {
+      grid-area: 2 / 1;
+      color: var(--primary-medium);
+      font-size: var(--font-down-1);
+    }
+
+    .auth-token-icon {
+      display: none;
+    }
+
+    .auth-token-dropdown {
+      grid-area: 1 / 2 / 3;
+    }
+
+    > a {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: var(--space-1);
+      float: none;
+      min-block-size: 44px;
+      margin: var(--space-1) var(--preferences-panel-inset) var(--space-2);
     }
   }
 

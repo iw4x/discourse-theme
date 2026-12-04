@@ -2,30 +2,37 @@ import { apiInitializer } from "discourse/lib/api";
 import getURL from "discourse/lib/get-url";
 import { i18n } from "discourse-i18n";
 
-// Account preferences.
+// Preferences.
 //
-// Core lists the account settings as one run of groups. Each group is
-// named by a label, but nothing says which groups belong together. We
-// split the run into sections and open each with a heading and a line
-// that says what the section holds (WCAG 2.4.10). The page then reads
-// as a few short lists and a reader who uses headings to move around
-// can jump between them. The tab's name goes above the sections as the
-// page's heading, since core gives the page none. The styles that draw
-// each section as a panel are in preferences.scss.
+// Core lists the settings on each tab as one run of groups. Each group
+// is named by a label, but nothing says which groups belong together.
+// We split the run into sections and open each with a heading and a
+// line that says what the section holds (WCAG 2.4.10). The page then
+// reads as a few short lists and a reader who uses headings to move
+// around can jump between them. The tab's name goes above the sections
+// as the page's heading, since core gives the page none. The styles
+// that draw each section as a panel are in preferences.scss.
 //
 // We insert each heading before its section's first group and leave
 // core's elements where they are, so the page is still read in the
 // markup's order. Since some groups only show when the site enables
 // them (the linked accounts, for example), a section starts at its
-// first group that is present.
+// first group that is present. We tell the tabs apart by their groups
+// as well. The route changes before core renders the new tab, so for a
+// moment it would name a tab whose groups are not there yet.
 //
-// The profile picture opens the page, in a card that also shows the
-// user's name and links to the profile. Core renders the picture's
-// group after the username, inside a block that it may render again,
-// so moving that group to the top could confuse it. We build the card
-// from our elements instead and hide core's group. The card's button
-// presses core's button, so the picture is still changed through
-// core's dialog.
+// Where core shows a bare button, we put a line next to it that says
+// what the button does, so that the row reads like the others. Where
+// core already has such a line, the row repeats it and we hide core's
+// copy, so that core still decides when the line shows.
+//
+// On the account tab the profile picture opens the page, in a card
+// that also shows the user's name and links to the profile. Core
+// renders the picture's group after the username, inside a block that
+// it may render again, so moving that group to the top could confuse
+// it. We build the card from our elements instead and hide core's
+// group. The card's button presses core's button, so the picture is
+// still changed through core's dialog.
 //
 // Core shows the username as text with a button that switches to a
 // field for a new name. We switch to the field right away and keep it
@@ -40,13 +47,75 @@ import { i18n } from "discourse-i18n";
 // give it a label (WCAG 2.4.4 and 2.5.3).
 //
 export default apiInitializer((api) => {
-  const sections = [
-    ["identity", ["pref-username"]],
-    ["sign_in", ["pref-email"]],
-    ["linked_accounts", ["pref-associated-accounts"]],
+  const tabs = {
+    account: [
+      ["identity", ["pref-username"]],
+      ["sign_in", ["pref-email"]],
+      ["linked_accounts", ["pref-associated-accounts"]],
+      [
+        "shown_with_name",
+        ["pref-title", "pref-user-status", "pref-primary-group"],
+      ],
+    ],
+    security: [
+      ["password", ["pref-password"]],
+      ["passkeys", ["pref-passkeys"]],
+      ["second_factor", ["pref-second-factor"]],
+      ["devices", ["pref-auth-tokens"]],
+    ],
+  };
+
+  const user = () => api.container.lookup("controller:user")?.model;
+
+  // Each row names the controls that hold the button, then the row's
+  // title, then its description. A line whose text comes out empty is
+  // left out.
+  //
+  const rows = [
     [
-      "shown_with_name",
-      ["pref-title", "pref-user-status", "pref-primary-group"],
+      ".pref-password > .controls:has(#change-password-button)",
+      () => i18n(themePrefix("preferences.security.password.reset")),
+      () =>
+        user()?.email
+          ? i18n(themePrefix("preferences.security.password.reset_to"), {
+              email: user().email,
+            })
+          : "",
+    ],
+    [
+      ".pref-password > .controls:has(#remove-password-link)",
+      () => i18n(themePrefix("preferences.security.password.remove")),
+      (form) =>
+        form
+          .querySelector(".pref-password > .instructions")
+          ?.textContent.trim() ?? "",
+    ],
+    [
+      ".pref-passkeys__add",
+      (form) =>
+        form.querySelector(".pref-passkeys__rows > *")
+          ? ""
+          : i18n(themePrefix("preferences.security.passkeys.none")),
+      () => "",
+    ],
+    [
+      ".pref-second-factor > .controls",
+      () =>
+        i18n(
+          themePrefix(
+            user()?.second_factor_enabled
+              ? "preferences.security.second_factor.on"
+              : "preferences.security.second_factor.off"
+          )
+        ),
+      () =>
+        i18n(
+          themePrefix(
+            user()?.second_factor_enabled
+              ? "preferences.security.second_factor.on_description"
+              : "preferences.security.second_factor.off_description"
+          )
+        ),
     ],
   ];
 
@@ -57,11 +126,11 @@ export default apiInitializer((api) => {
     ],
   ];
 
-  const element = (tag, className, text) => {
+  const element = (tab, tag, className, text) => {
     const e = document.createElement(tag);
 
     e.className = className;
-    e.dataset.preferencesAccount = "";
+    e.dataset.preferences = tab;
 
     if (text) {
       e.textContent = text;
@@ -70,42 +139,55 @@ export default apiInitializer((api) => {
     return e;
   };
 
-  const heading = (key) => {
-    const section = element("div", "preferences-section");
+  const heading = (tab, key) => {
+    const section = element(tab, "div", "preferences-section");
 
     section.dataset.section = key;
     section.append(
-      element("h2", "", i18n(themePrefix(`preferences_account.${key}.title`))),
       element(
+        tab,
+        "h2",
+        "",
+        i18n(themePrefix(`preferences.${tab}.${key}.title`))
+      ),
+      element(
+        tab,
         "p",
         "",
-        i18n(themePrefix(`preferences_account.${key}.description`))
+        i18n(themePrefix(`preferences.${tab}.${key}.description`))
       )
     );
     return section;
   };
 
-  const title = () => {
-    const header = element("div", "preferences-title");
+  const title = (tab) => {
+    const header = element(tab, "div", "preferences-title");
 
     header.append(
-      element("h1", "", i18n("user.preferences_nav.account")),
-      element("p", "", i18n(themePrefix("preferences_account.description")))
+      element(tab, "h1", "", i18n(themePrefix(`preferences.${tab}.title`))),
+      element(
+        tab,
+        "p",
+        "",
+        i18n(themePrefix(`preferences.${tab}.description`))
+      )
     );
     return header;
   };
 
   const profile = () => {
-    const card = element("div", "preferences-profile");
-    const avatar = element("img", "avatar");
-    const names = element("div", "preferences-profile__names");
-    const actions = element("div", "preferences-profile__actions");
+    const card = element("account", "div", "preferences-profile");
+    const avatar = element("account", "img", "avatar");
+    const names = element("account", "div", "preferences-profile__names");
+    const actions = element("account", "div", "preferences-profile__actions");
     const change = element(
+      "account",
       "button",
       "btn btn-default preferences-profile__change",
       i18n(themePrefix("change_picture"))
     );
     const view = element(
+      "account",
       "a",
       "btn btn-default preferences-profile__view",
       i18n(themePrefix("view_profile"))
@@ -120,8 +202,8 @@ export default apiInitializer((api) => {
     );
 
     names.append(
-      element("p", "preferences-profile__name"),
-      element("p", "preferences-profile__meta")
+      element("account", "p", "preferences-profile__name"),
+      element("account", "p", "preferences-profile__meta")
     );
     actions.append(change, view);
     card.append(avatar, names, actions);
@@ -139,14 +221,13 @@ export default apiInitializer((api) => {
   };
 
   const username = (form) =>
-    api.container.lookup("controller:user")?.model?.username ??
+    user()?.username ??
     form
       ?.querySelector(".username-preference__current-username")
       ?.textContent.trim() ??
     "";
 
   const sync = (form, card) => {
-    const user = api.container.lookup("controller:user")?.model;
     const image = form.querySelector(".pref-avatar img.avatar");
 
     if (image) {
@@ -156,12 +237,12 @@ export default apiInitializer((api) => {
     set(
       card.querySelector(".preferences-profile__name"),
       "textContent",
-      user?.name || username(form)
+      user()?.name || username(form)
     );
     set(
       card.querySelector(".preferences-profile__meta"),
       "textContent",
-      [`@${username(form)}`, user?.title].filter(Boolean).join(" · ")
+      [`@${username(form)}`, user()?.title].filter(Boolean).join(" · ")
     );
     set(
       card.querySelector(".preferences-profile__view"),
@@ -177,45 +258,12 @@ export default apiInitializer((api) => {
       !form.querySelector("#edit-avatar");
   };
 
-  const update = () => {
-    const form = document.querySelector(
-      ".user-preferences .form-vertical:has(> .pref-username)"
-    );
-
-    // Core clears a tab's groups when the user moves to another tab,
-    // but whatever we put before the first group lies outside what it
-    // clears. We remove our elements ourselves once the account groups
-    // are gone.
-    //
-    for (const e of document.querySelectorAll("[data-preferences-account]")) {
-      if (!form?.contains(e)) {
-        e.remove();
-      }
-    }
-
-    if (!form) {
-      return;
-    }
-
-    if (!form.querySelector(":scope > .preferences-title")) {
-      form.prepend(title(), profile());
+  const account = (form) => {
+    if (!form.querySelector(":scope > .preferences-profile")) {
+      form.querySelector(":scope > .preferences-title").after(profile());
     }
 
     sync(form, form.querySelector(":scope > .preferences-profile"));
-
-    for (const [key, groups] of sections) {
-      const first = groups
-        .map((g) => form.querySelector(`:scope > .${g}`))
-        .find(Boolean);
-
-      if (
-        first &&
-        !first.previousElementSibling?.matches(`[data-section="${key}"]`)
-      ) {
-        form.querySelector(`[data-section="${key}"]`)?.remove();
-        first.before(heading(key));
-      }
-    }
 
     // The username shows as a field that is ready for a new name.
     //
@@ -238,6 +286,7 @@ export default apiInitializer((api) => {
 
     if (group && !group.querySelector(":scope > .preferences-username-hint")) {
       const hint = element(
+        "account",
         "div",
         "instructions preferences-username-hint",
         i18n("user.username.short_instructions", { username: username(form) })
@@ -259,6 +308,81 @@ export default apiInitializer((api) => {
         input.focus();
       }
     }
+  };
+
+  const update = () => {
+    const form = document.querySelector(".user-preferences .form-vertical");
+    const tab =
+      form &&
+      Object.keys(tabs).find((t) =>
+        tabs[t].some(([, groups]) =>
+          groups.some((g) => form.querySelector(`:scope > .${g}`))
+        )
+      );
+
+    // Core clears a tab's groups when the user moves to another tab,
+    // but whatever we put before the first group lies outside what it
+    // clears. We remove our elements ourselves once their tab's groups
+    // are gone.
+    //
+    for (const e of document.querySelectorAll("[data-preferences]")) {
+      if (!form?.contains(e) || e.dataset.preferences !== tab) {
+        e.remove();
+      }
+    }
+
+    if (!form) {
+      return;
+    }
+
+    form.classList.toggle("preferences-panels", Boolean(tab));
+
+    if (!tab) {
+      delete form.dataset.preferencesTab;
+      return;
+    }
+
+    form.dataset.preferencesTab = tab;
+
+    if (!form.querySelector(":scope > .preferences-title")) {
+      form.prepend(title(tab));
+    }
+
+    for (const [key, groups] of tabs[tab]) {
+      const first = groups
+        .map((g) => form.querySelector(`:scope > .${g}`))
+        .find(Boolean);
+
+      if (
+        first &&
+        !first.previousElementSibling?.matches(`[data-section="${key}"]`)
+      ) {
+        form.querySelector(`[data-section="${key}"]`)?.remove();
+        first.before(heading(tab, key));
+      }
+    }
+
+    for (const [selector, rowTitle, rowDescription] of rows) {
+      for (const controls of form.querySelectorAll(selector)) {
+        let text = controls.querySelector(":scope > .preferences-row");
+
+        if (!text) {
+          text = element(tab, "div", "preferences-row");
+          text.append(
+            element(tab, "p", "preferences-row__title"),
+            element(tab, "p", "preferences-row__description")
+          );
+          controls.prepend(text);
+        }
+
+        set(text.firstChild, "textContent", rowTitle(form));
+        set(text.lastChild, "textContent", rowDescription(form));
+      }
+    }
+
+    if (tab === "account") {
+      account(form);
+    }
 
     // Core renders these buttons with the icon alone and marks them as
     // such (no-text). We drop the mark so that they take the padding of
@@ -267,7 +391,7 @@ export default apiInitializer((api) => {
     for (const [selector, label] of labels) {
       for (const b of form.querySelectorAll(selector)) {
         if (!b.querySelector(".d-button-label")) {
-          b.append(element("span", "d-button-label", label()));
+          b.append(element(tab, "span", "d-button-label", label()));
           b.classList.remove("no-text");
         }
       }

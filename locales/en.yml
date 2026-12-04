@@ -13,18 +13,43 @@ en:
   change_picture: "Change picture"
   view_profile: "View profile"
   edit_status: "Edit status"
-  preferences_account:
-    description: "Your identity on the forum and how you sign in."
-    identity:
-      title: "Identity"
-      description: "How other members see you."
-    sign_in:
-      title: "Sign-in"
-      description: "The addresses you sign in with and receive mail at. Never shown to other members."
-    linked_accounts:
-      title: "Linked accounts"
-      description: "Sign in with one of these instead of your password."
-    shown_with_name:
-      title: "Shown with your name"
-      description: "Your title, status and group appear next to your name."
+  preferences:
+    account:
+      title: "Account"
+      description: "Your identity on the forum and how you sign in."
+      identity:
+        title: "Identity"
+        description: "How other members see you."
+      sign_in:
+        title: "Sign-in"
+        description: "The addresses you sign in with and receive mail at. Never shown to other members."
+      linked_accounts:
+        title: "Linked accounts"
+        description: "Sign in with one of these instead of your password."
+      shown_with_name:
+        title: "Shown with your name"
+        description: "Your title, status and group appear next to your name."
+    security:
+      title: "Security"
+      description: "How you sign in and where you are signed in."
+      password:
+        title: "Password"
+        description: "Your password works together with your email address."
+        reset: "Reset your password"
+        reset_to: "We send a link to %{email}."
+        remove: "Remove your password"
+      passkeys:
+        title: "Passkeys"
+        description: "Sign in with your fingerprint, your face or your device's PIN instead of a password."
+        none: "You have no passkeys yet."
+      second_factor:
+        title: "Two-factor authentication"
+        description: "Ask for a one-time code or a security key each time you sign in."
+        "on": "On"
+        "off": "Off"
+        on_description: "You confirm each sign-in with a code or a security key."
+        off_description: "Your account is protected by your password alone."
+      devices:
+        title: "Recently used devices"
+        description: "Devices that signed in to your account lately."
   device_actions: "Actions for %{device}"
