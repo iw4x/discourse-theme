@@ -27,9 +27,17 @@ import { i18n } from "discourse-i18n";
 // presses core's button, so the picture is still changed through
 // core's dialog.
 //
-// Core also shows only an icon on the buttons that change the username
-// and edit the status. We give each of them a label (WCAG 2.4.4 and
-// 2.5.3).
+// Core shows the username as text with a button that switches to a
+// field for a new name. We switch to the field right away and keep it
+// there, so the username reads as an input that the user can change in
+// place. Core's buttons that save and cancel the new name stay hidden
+// until the name differs from the current one, and canceling puts the
+// current name back. While the field shows, core leaves out the line
+// that says how others can mention the user and ties no label to the
+// field. We add both.
+//
+// Core also shows only an icon on the button that edits the status. We
+// give it a label (WCAG 2.4.4 and 2.5.3).
 //
 export default apiInitializer((api) => {
   const sections = [
@@ -43,10 +51,6 @@ export default apiInitializer((api) => {
   ];
 
   const labels = [
-    [
-      ".pref-username .controls .btn",
-      () => i18n(themePrefix("change_username")),
-    ],
     [
       ".pref-user-status .controls .btn",
       () => i18n(themePrefix("edit_status")),
@@ -134,14 +138,16 @@ export default apiInitializer((api) => {
     }
   };
 
+  const username = (form) =>
+    api.container.lookup("controller:user")?.model?.username ??
+    form
+      ?.querySelector(".username-preference__current-username")
+      ?.textContent.trim() ??
+    "";
+
   const sync = (form, card) => {
     const user = api.container.lookup("controller:user")?.model;
     const image = form.querySelector(".pref-avatar img.avatar");
-    const username =
-      user?.username ??
-      form.querySelector(".username-preference__current-username")
-        ?.textContent.trim() ??
-      "";
 
     if (image) {
       set(card.querySelector(".avatar"), "src", image.src);
@@ -150,18 +156,20 @@ export default apiInitializer((api) => {
     set(
       card.querySelector(".preferences-profile__name"),
       "textContent",
-      user?.name || username
+      user?.name || username(form)
     );
     set(
       card.querySelector(".preferences-profile__meta"),
       "textContent",
-      [`@${username}`, user?.title].filter(Boolean).join(" · ")
+      [`@${username(form)}`, user?.title].filter(Boolean).join(" · ")
     );
     set(
       card.querySelector(".preferences-profile__view"),
       "href",
       new URL(
-        getURL(`/u/${encodeURIComponent(username.toLowerCase())}/summary`),
+        getURL(
+          `/u/${encodeURIComponent(username(form).toLowerCase())}/summary`
+        ),
         location.origin
       ).href
     );
@@ -209,6 +217,55 @@ export default apiInitializer((api) => {
       }
     }
 
+    // The username shows as a field that is ready for a new name.
+    //
+    const group = form.querySelector(":scope > .pref-username");
+    const edit = group?.querySelector(".username-preference__edit-username");
+    const input = group?.querySelector(".username-preference__input");
+
+    // Core may render the button before it handles a click, in which
+    // case the click changes nothing and no further render follows to
+    // call us again. So we try again shortly, up to a fixed limit.
+    //
+    if (edit) {
+      group.classList.remove("is-changed");
+      edit.click();
+
+      if (!retry && attempts < 20) {
+        attempts++;
+        retry = setTimeout(() => {
+          retry = null;
+          update();
+        }, 100);
+      }
+    } else if (input) {
+      attempts = 0;
+    }
+
+    if (group && !group.querySelector(":scope > .preferences-username-hint")) {
+      const hint = element(
+        "div",
+        "instructions preferences-username-hint",
+        i18n("user.username.short_instructions", { username: username(form) })
+      );
+
+      hint.id = "preferences-username-hint";
+      group.append(hint);
+    }
+
+    if (input && !input.hasAttribute("aria-label")) {
+      input.setAttribute(
+        "aria-label",
+        group.querySelector(":scope > .control-label").textContent.trim()
+      );
+      input.setAttribute("aria-describedby", "preferences-username-hint");
+
+      if (refocus) {
+        refocus = false;
+        input.focus();
+      }
+    }
+
     // Core renders these buttons with the icon alone and marks them as
     // such (no-text). We drop the mark so that they take the padding of
     // a button with text.
@@ -222,6 +279,41 @@ export default apiInitializer((api) => {
       }
     }
   };
+
+  // We show the buttons that save and cancel a new username only once
+  // the field holds a name that differs from the current one.
+  //
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.(".pref-username .username-preference__input")) {
+      e.target
+        .closest(".pref-username")
+        .classList.toggle(
+          "is-changed",
+          e.target.value !== username(e.target.closest("form.form-vertical"))
+        );
+    }
+  });
+
+  // Canceling makes core leave the editing state, which removes the
+  // button that had the focus. We return the focus to the field once
+  // the field is back.
+  //
+  let refocus = false;
+  let retry = null;
+  let attempts = 0;
+
+  const cancel =
+    ".pref-username .form-horizontal .btn:not(.username-preference__submit)";
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.target.closest?.(cancel)) {
+        refocus = true;
+      }
+    },
+    true
+  );
 
   new MutationObserver(update).observe(document.body, {
     childList: true,

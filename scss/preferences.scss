@@ -169,15 +169,71 @@
     margin: 0;
   }
 
-  // The username and the status read as the values of their settings.
-  // So each stands on a separate line as plain text, with the button
-  // that changes it under it. When no status is set, the line says so.
-  // Note that core lays the username out the same way while the user
-  // edits it (the field first, the buttons under it).
+  // The current status reads as the setting's value. So it stands on a
+  // separate line, with the button that edits it under it. When no
+  // status is set, the line says so.
   //
-  :is(.pref-username, .pref-user-status) > .controls {
+  .pref-user-status > .controls {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  // The username is a field that keeps core's editing state (see
+  // preferences-account.gjs). The buttons that save and cancel a new
+  // name sit under the field and show only once the name has changed.
+  // We hide the line that core shows outside the editing state, since
+  // we add the same line for the field.
+  //
+  .pref-username {
+    > .instructions:not(.preferences-username-hint) {
+      display: none;
+    }
+
+    .form-horizontal {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin: 0;
+
+      .control-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        margin: 0;
+        padding: 0;
+
+        // Core clears floats in each group with an empty pseudo-element
+        // at the group's start and another at its end. In a flex row
+        // these count as items and the gap after the first one pushes
+        // the field away from the label.
+        //
+        &::before,
+        &::after {
+          content: none;
+        }
+      }
+
+      .instructions p {
+        margin: 0;
+      }
+    }
+
+    &:not(.is-changed) .form-horizontal > .control-group:last-child {
+      display: none;
+    }
+  }
+
+  .username-preference__input {
+    box-sizing: border-box;
+    inline-size: 26rem;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    margin: 0;
+  }
+
+  .username-preference__submit .d-button-label {
+    text-transform: capitalize;
   }
 
   .select-kit.combo-box {
