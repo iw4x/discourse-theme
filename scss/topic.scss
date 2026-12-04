@@ -40,6 +40,14 @@
 // then drifts away from the header that we center on it above, so we
 // keep it in place at the post's top.
 //
+// A note between posts (that the topic was closed, for example) shows
+// an icon, then the text, then buttons to edit the note for staff.
+// Core pads the three down from the note's top edge by different
+// amounts. These line up with its spacing but not with ours, so the
+// icon sat a few pixels below the text, with the buttons lower still.
+// We pad the icon the same as the text and center the buttons on the
+// text's first line.
+//
 // Note that the post date link is inline by default. In our tests a
 // click just past the date's right edge then missed the link
 // (Firefox), so we make the links in the post info inline blocks.
@@ -92,6 +100,16 @@
 
   .post-info.post-date {
     margin-inline-start: var(--space-3);
+  }
+}
+
+.small-action {
+  .topic-avatar {
+    padding-block-start: 1.15em;
+  }
+
+  .small-action-buttons {
+    padding-block-start: calc(1.15em + 0.5lh - 22px);
   }
 }
 
