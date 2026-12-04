@@ -115,12 +115,17 @@
 // and the same indent for its contents, so that the two boxes share
 // both edges and their text starts at the same column.
 //
+// Core also starts the box right where the avatar and the name end, so
+// the avatar sits on the box's top border. We leave a spacing step
+// between them.
+//
 // Note that core only does this from its sm breakpoint up (40rem). On a
 // phone the boxes span the screen, and we leave them alone there.
 //
 @media (width >= 40rem) {
   .archetype-private_message {
     .regular.contents {
+      margin-block-start: var(--space-2);
       margin-inline-start: calc(-1 * var(--topic-avatar-width));
       padding-inline-start: var(--topic-avatar-width);
     }
