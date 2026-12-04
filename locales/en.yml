@@ -104,3 +104,7 @@ en:
   email_actions: "Actions for %{email}"
   schedule_start: "%{day} start"
   schedule_end: "%{day} end"
+  show_tracking:
+    watching: "%{show} in watched categories"
+    tracking: "%{show} in tracked categories"
+    muted: "%{show} in muted categories"

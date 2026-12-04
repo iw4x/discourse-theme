@@ -45,6 +45,12 @@ export default apiInitializer((api) => {
   // heading (About me) that is not tied to it. We name the field with
   // the heading's text.
   //
+  // On the tracking tab each kind of category (watched, for example)
+  // has a link that lists its topics, and every such link reads Show
+  // (in our wording Show topics), which says nothing out of context
+  // (WCAG 2.4.9). We name each with its text followed by the categories
+  // that it lists.
+  //
   // We add a name as soon as such a control appears. Note that core
   // never sets the attribute on these controls itself, so a later
   // render leaves our value alone.
@@ -84,6 +90,16 @@ export default apiInitializer((api) => {
     [
       ".pref-user-status button.pad-left",
       () => i18n("user_status.edit_status"),
+    ],
+    [
+      "a.show-tracking",
+      (e) =>
+        i18n(
+          themePrefix(
+            `show_tracking.${new URL(e.href).searchParams.get("state")}`
+          ),
+          { show: e.textContent.trim() }
+        ),
     ],
     [
       ".bio-composer textarea.d-editor-input",
