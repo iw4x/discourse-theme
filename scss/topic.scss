@@ -157,6 +157,24 @@
   }
 }
 
+// The footer buttons sat 100px below the topic map, four times the gap
+// between the post and the map, which cut them off from the posts
+// above them. Most of that was the strip where core shows who is
+// replying, which keeps its padding and its minimum height when nobody
+// is. So we hide the strip whenever it is empty (it comes back with the
+// first person who replies), and the footer then follows the posts by
+// a spacing step above the gap between the boxes (36px).
+//
+.archetype-private_message {
+  .topic-above-footer-buttons-outlet.presence:not(:has(*)) {
+    display: none;
+  }
+
+  .container.posts {
+    margin-block-end: var(--space-2);
+  }
+}
+
 // On a phone core floats the avatar next to the name and lets the post
 // box start under it, pulled up by a negative margin and padded at the
 // top to make room. The avatar then sits on the box's top border, as it
