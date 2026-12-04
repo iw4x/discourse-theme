@@ -132,9 +132,24 @@ export default apiInitializer((api) => {
     }
   };
 
+  // Core marks the title of each search result as a heading by giving
+  // its link the role of one. A link cannot take that role, so it stays
+  // a link and the result has no heading. We move the role to the
+  // element that holds the link.
+  //
+  const headings = (root) => {
+    for (const a of root.querySelectorAll('a.search-link[role="heading"]')) {
+      a.parentElement.setAttribute("role", "heading");
+      a.parentElement.setAttribute("aria-level", a.getAttribute("aria-level"));
+      a.removeAttribute("role");
+      a.removeAttribute("aria-level");
+    }
+  };
+
   new MutationObserver(() => {
     name(document.body);
     repair(document.body);
+    headings(document.body);
   }).observe(document.body, {
     childList: true,
     subtree: true,
@@ -144,4 +159,5 @@ export default apiInitializer((api) => {
 
   name(document.body);
   repair(document.body);
+  headings(document.body);
 });
