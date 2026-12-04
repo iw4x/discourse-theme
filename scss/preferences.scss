@@ -492,10 +492,14 @@
   // that space back. The text then lines up with the labels in other
   // rows and a hint can follow it closely.
   //
-  // The box is centered on the label's first line, so that it stays
-  // next to that line when the label wraps. The box measures the line
-  // with the line height that it inherits, so it takes the label's
-  // font.
+  // Where a checkbox stands alone in its controls, the box is centered
+  // on the label and the hint under it together, so that it reads as
+  // the control for both lines. The box leaves the label's flow and the
+  // controls keep its width free at their start, so the label and the
+  // hint line up next to it. Where several checkboxes share their
+  // controls, each box is centered on its label's first line instead.
+  // There the box measures the line with the line height that it
+  // inherits, so it takes the label's font.
   //
   label.checkbox-label {
     --preferences-target-pad: max(0px, calc((44px - 1lh) / 2));
@@ -559,9 +563,21 @@
     > .preferences-hint {
       flex-basis: 100%;
       margin: 0.125rem 0 0;
-      padding-inline-start: calc(1.25rem + var(--space-2));
       color: var(--primary-medium);
       font-size: var(--font-down-1);
+    }
+  }
+
+  .controls:has(> label.checkbox-label:only-of-type) {
+    position: relative;
+    padding-inline-start: calc(1.25rem + var(--space-2));
+
+    > label.checkbox-label input[type="checkbox"] {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 0;
+      margin: 0;
+      transform: translateY(-50%);
     }
   }
 
