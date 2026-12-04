@@ -259,6 +259,22 @@
       margin-inline-end: 0;
       translate: 0 -0.09em;
     }
+
+    // The cross is a secondary action next to the name, and in full
+    // text color it drew the eye before the name did. Hiding it until
+    // hover would hide it from touch screens and from keyboard users
+    // until they land on it. So it stays in view in the medium gray,
+    // which still clears 7:1 against the page in both schemes, where
+    // WCAG wants 3:1 for controls. It turns to the text color under
+    // the pointer and with the focus.
+    //
+    button.no-text .d-icon {
+      color: var(--primary-medium);
+    }
+
+    button.no-text:is(:hover, :focus-visible) .d-icon {
+      color: var(--primary);
+    }
   }
 }
 
