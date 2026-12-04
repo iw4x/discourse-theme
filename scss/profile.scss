@@ -23,6 +23,15 @@
 // names short, which clips the area as well. The badge cuts its name
 // short by itself, so we let the container show the area.
 //
+// The gap between the title and the badge leaves the two a good deal
+// taller than the avatar next to them, and core aligns all three with
+// their top edges, so the avatar sat above the text's center. We
+// center the text on the avatar, the same as in a post's header (see
+// topic.scss). Core also pads each entry a few pixels in from the
+// page's edges, which the topic list does not do. On desktop it also
+// indents the excerpt a little past the title. We line the avatar up
+// with the page's edge and the excerpt with the title.
+//
 // When the focus moves to a tab that a row has scrolled out of view,
 // the browser scrolls the row only until the tab shows, which leaves
 // it under the arrow at the row's end. We pad the row's scrolling by
@@ -63,4 +72,21 @@
 
 .user-stream .post-list-item__metadata .category.stream-post-category {
   overflow: visible;
+}
+
+.post-list .post-list-item {
+  padding-inline: 0;
+}
+
+.user-stream :is(.item, .user-stream-item) .post-list-item__header,
+.post-list .post-list-item__header {
+  align-items: center;
+}
+
+.post-list .post-list-item__header .avatar-link {
+  margin-inline-end: var(--space-2);
+}
+
+.desktop-view .user-stream :is(.item, .user-stream-item) .excerpt {
+  margin-inline-start: calc(48px + var(--space-2));
 }
