@@ -23,25 +23,34 @@ export default apiInitializer((api) => {
 
   // The menu that holds the staff actions for a topic (the wrench) and
   // the menu with the remaining topic actions on phones open from
-  // buttons that show only an icon. Core renders them without a way to
-  // pass a name, so we add one as soon as such a button appears.
+  // buttons that show only an icon. On phones the composer's tag field
+  // shows only an icon as well. Core renders them without a way to pass
+  // a name, so we add one as soon as such a control appears.
   //
-  // Note that core never sets the attribute itself, so a later render
-  // leaves our value alone.
+  // Note that core never sets the attribute on these controls itself,
+  // so a later render leaves our value alone.
   //
-  const names = {
-    "topic-admin-menu": () => i18n("topic_admin_menu"),
-    "topic-footer-mobile-dropdown": () => i18n(themePrefix("more_actions")),
-  };
-
-  const selector = Object.keys(names)
-    .map((id) => `.fk-d-menu__trigger[data-identifier="${id}"]`)
-    .join(", ");
+  const names = [
+    [
+      '.fk-d-menu__trigger[data-identifier="topic-admin-menu"]',
+      () => i18n("topic_admin_menu"),
+    ],
+    [
+      '.fk-d-menu__trigger[data-identifier="topic-footer-mobile-dropdown"]',
+      () => i18n(themePrefix("more_actions")),
+    ],
+    [
+      ".mobile-view .mini-tag-chooser summary.multi-select-header",
+      () => i18n("tagging.tags"),
+    ],
+  ];
 
   const name = (root) => {
-    for (const b of root.querySelectorAll(selector)) {
-      if (!b.hasAttribute("aria-label")) {
-        b.setAttribute("aria-label", names[b.dataset.identifier]());
+    for (const [selector, label] of names) {
+      for (const e of root.querySelectorAll(selector)) {
+        if (!e.hasAttribute("aria-label")) {
+          e.setAttribute("aria-label", label());
+        }
       }
     }
   };
