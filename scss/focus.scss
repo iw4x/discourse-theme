@@ -24,41 +24,37 @@
 // focus above its neighbors. Note that z-index only applies to a
 // positioned element, which most controls in core are.
 //
-:focus-visible {
+// A text field counts as :focus-visible whenever it has the focus, so
+// the ring would also show on a field that the user clicked, and on one
+// that a script focused after a click. We keep the ring for a text
+// field that the keyboard moved the focus to (see focus-source.gjs).
+// A field that got the focus otherwise keeps core's look, which is a
+// line inside the border on most fields and nothing on the filter in a
+// dropdown. Note that both conditions sit in :where() so that the rule
+// stays as weak as a bare :focus-visible. Our other rules for the
+// focus then still override it where they change the ring.
+//
+:focus-visible:where(
+    :not(
+        input:not(
+            [type="button"],
+            [type="checkbox"],
+            [type="color"],
+            [type="file"],
+            [type="image"],
+            [type="radio"],
+            [type="range"],
+            [type="reset"],
+            [type="submit"]
+          ),
+        textarea,
+        [contenteditable="true"]
+      )
+  ),
+:where(html[data-focus-source="keyboard"]) :focus-visible {
   z-index: 1;
   outline: 3px solid var(--tertiary) !important;
   outline-offset: 3px !important;
-}
-
-// A text field counts as :focus-visible whenever it has the focus, so
-// the ring above would also show on a field that the user clicked. We
-// keep the ring for a field that the keyboard moved the focus to (see
-// focus-source.gjs). A field that got the focus otherwise shows core's
-// highlight, a line inside its border. An editor has no such highlight
-// in core and shows nothing.
-//
-html:not([data-focus-source="keyboard"])
-  :is(
-    input:not(
-        [type="button"],
-        [type="checkbox"],
-        [type="color"],
-        [type="file"],
-        [type="image"],
-        [type="radio"],
-        [type="range"],
-        [type="reset"],
-        [type="submit"]
-      ),
-    textarea
-  ):focus-visible {
-  outline: 2px solid var(--d-input-focused-color) !important;
-  outline-offset: -2px !important;
-}
-
-html:not([data-focus-source="keyboard"])
-  :is(.d-editor-input, [contenteditable="true"]):focus-visible {
-  outline: none !important;
 }
 
 // WCAG at level AAA also wants the element with the focus to stay in
