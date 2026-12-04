@@ -480,12 +480,22 @@
     }
   }
 
-  // A checkbox grows to 1.25rem. The label wraps the checkbox, so the
-  // whole label is the target and a click anywhere on it toggles the
-  // box. The label reaches 44px high (WCAG 2.5.5) through padding and
-  // an equal negative margin takes that space back. The text then lines
-  // up with the labels in other rows and a hint can follow it closely.
-  // When the label wraps to more lines the box stays next to the first.
+  // A checkbox is a square with the same edge as a field and no
+  // rounding, like every other control in the theme. When checked it
+  // fills with the accent and shows a check in the background's color,
+  // which stands out from the accent in each scheme. Core leaves the
+  // box to the browser, which draws it rounded and filled with grey.
+  //
+  // The label wraps the checkbox, so the whole label is the target and
+  // a click anywhere on it toggles the box. The label reaches 44px high
+  // (WCAG 2.5.5) through padding and an equal negative margin takes
+  // that space back. The text then lines up with the labels in other
+  // rows and a hint can follow it closely.
+  //
+  // The box is centered on the label's first line, so that it stays
+  // next to that line when the label wraps. The box measures the line
+  // with the line height that it inherits, so it takes the label's
+  // font.
   //
   label.checkbox-label {
     --preferences-target-pad: max(0px, calc((44px - 1lh) / 2));
@@ -498,11 +508,48 @@
     cursor: pointer;
 
     input[type="checkbox"] {
+      --preferences-check-size: 1.25rem;
+      display: inline-grid;
       flex: none;
-      inline-size: 1.25rem;
-      block-size: 1.25rem;
-      margin: calc((1lh - 1.25rem) / 2) 0 0;
-      accent-color: var(--tertiary);
+      place-content: center;
+      box-sizing: border-box;
+      inline-size: var(--preferences-check-size);
+      block-size: var(--preferences-check-size);
+      margin: calc((1lh - var(--preferences-check-size)) / 2) 0 0;
+      font: inherit;
+      border: 1px solid var(--primary-300);
+      border-radius: 0;
+      background: var(--secondary);
+      appearance: none;
+      cursor: pointer;
+
+      // The check is one shape cut from a square, so that its two
+      // strokes meet without a seam.
+      //
+      &::before {
+        content: "";
+        inline-size: 0.875rem;
+        block-size: 0.875rem;
+        background: var(--secondary);
+        clip-path: polygon(
+          0% 50%,
+          14% 36%,
+          38% 60%,
+          86% 12%,
+          100% 26%,
+          38% 88%
+        );
+        visibility: hidden;
+      }
+
+      &:checked {
+        border-color: var(--tertiary);
+        background: var(--tertiary);
+
+        &::before {
+          visibility: visible;
+        }
+      }
     }
   }
 
