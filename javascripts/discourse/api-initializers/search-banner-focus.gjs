@@ -2,54 +2,36 @@ import { apiInitializer } from "discourse/lib/api";
 
 // Search field in the welcome banner.
 //
-// When the banner scrolls out of view core moves the focus from the
-// banner's search field to the one in the header. With the header's
+// When the banner scrolls under the header core moves the focus from
+// the banner's search field to the one in the header. With the header's
 // search set to an icon (the search_experience setting) there is no
-// field there, so core focuses the banner's field again. The browser
-// then scrolls that field back into view, and the page jumps to its top
-// as soon as the user scrolls down with the field focused.
+// field there, so core calls the banner field's focus() again. The
+// browser then scrolls the field back into view, and the page jumps up
+// while the user scrolls down with the field focused.
 //
-// We note where the page was when the field lost the focus to nothing
-// and, if it gets the focus back right away, put the page back there.
-// Note that we only undo this refocus. When the user moves the focus to
-// the field, the browser still scrolls it into view.
+// Once the field has had the focus, we give it a focus() that never
+// scrolls, so that core's refocus leaves the page where it is. Note
+// that the user moves the focus without this method (a click, a Tab),
+// so the browser still scrolls the field into view then. We look the
+// prototype's focus() up on each call, so that the call goes through
+// the one that keeps the focus in view (see focus-in-view.gjs), which
+// then lets the page stay as well.
 //
 const id = "welcome-banner-search-input";
 
 export default apiInitializer(() => {
-  let left = null;
-
-  document.addEventListener(
-    "focusout",
-    (e) => {
-      if (e.target.id === id && !e.relatedTarget) {
-        left = { x: scrollX, y: scrollY, time: performance.now() };
-      }
-    },
-    true
-  );
-
   document.addEventListener(
     "focusin",
     (e) => {
-      if (e.target.id !== id || !left) {
-        return;
+      const field = e.target;
+
+      if (field.id === id && !Object.hasOwn(field, "focus")) {
+        field.focus = (options) =>
+          HTMLElement.prototype.focus.call(field, {
+            ...options,
+            preventScroll: true,
+          });
       }
-
-      const { x, y, time } = left;
-      left = null;
-
-      if (performance.now() - time > 500) {
-        return;
-      }
-
-      // The browser may scroll during the focus and also once it lays
-      // out the next frame, so we restore the position after each.
-      //
-      const restore = () => window.scrollTo(x, y);
-
-      restore();
-      requestAnimationFrame(restore);
     },
     true
   );
