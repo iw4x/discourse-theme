@@ -1,3 +1,6 @@
+// file      : javascripts/discourse/api-initializers/accessible-names.gjs
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 import { apiInitializer } from "discourse/lib/api";
 import { i18n } from "discourse-i18n";
 import PostDate from "../components/post-date";
@@ -5,55 +8,43 @@ import PostEditsIndicator from "../components/post-edits-indicator";
 
 // Accessible names.
 //
-// Core leaves a few controls without a name that assistive technology
-// can announce (WCAG 4.1.2). It also names a few others with text that
-// differs from what they show, which leaves people who use speech
-// input nothing to say for them (WCAG 2.5.3). We fix those here.
+// A good number of core's controls reach assistive technology without
+// a usable name. Some have none at all, icon buttons mostly. Others
+// have a wrong one, such as a translation key that failed to resolve
+// ("[en.user_status.edit_status]"), and generic names that say
+// nothing about the control ("Filter by: "). WCAG at level A wants
+// every control to have a name that says what it does (4.1.2), and so
+// we fix them here.
+//
+// Where core gives us a way in, we use it. For the rest we look the
+// elements up after each render and set the attributes ourselves,
+// which is crude but seems to hold up as core changes.
+//
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
 //
 export default apiInitializer((api) => {
-  // The post date and the edit history button sit in the post header,
-  // which core builds from a list of components that themes may change.
-  // We replace the two with variants that only change the name (see
-  // post-date.gjs and post-edits-indicator.gjs).
+  // The post's date and edits indicator need a different name (see
+  // post-date.gjs and post-edits-indicator.gjs), and core lets us swap
+  // the components themselves.
   //
   api.registerValueTransformer("post-meta-data-infos", ({ value: dag }) => {
     dag.replace("date", PostDate);
     dag.replace("edits_indicator", PostEditsIndicator);
   });
 
-  // Core renders a number of controls without a name that assistive
-  // technology can announce, and without a way to pass one:
+  // Controls without a name, and the name that each gets. The topic's
+  // admin menu and the footer dropdown on phones are icon buttons, and
+  // so are the buttons that scroll the profile tabs. A link that only
+  // holds an avatar is named after the profile that it opens. On phones
+  // the profile tabs show only an icon, and the name comes from their
+  // hidden text.
   //
-  // The menu that holds the staff actions for a topic (the wrench) and
-  // the menu with the remaining topic actions on phones open from
-  // buttons that show only an icon. On phones the composer's tag field
-  // shows only an icon as well.
-  //
-  // Links that show only a user's avatar (in search results and in the
-  // activity on a profile) leave the image without a text alternative.
-  // We name them the same way as the link on a post author's name.
-  //
-  // On phones a profile's tabs show only their icons and hide their
-  // text, which also hides it from assistive technology. We name each
-  // tab with that text.
-  //
-  // The arrows that scroll a row of tabs sideways, and the buttons that
-  // edit the avatar and the status in the preferences, show only an
-  // icon.
-  //
-  // The field for the user's bio in the preferences sits under a
-  // heading (About me) that is not tied to it. We name the field with
-  // the heading's text.
-  //
-  // On the tracking tab each kind of category (watched, for example)
-  // has a link that lists its topics, and every such link reads Show
-  // (in our wording Show topics), which says nothing out of context
-  // (WCAG 2.4.9). We name each with its text followed by the categories
-  // that it lists.
-  //
-  // We add a name as soon as such a control appears. Note that core
-  // never sets the attribute on these controls itself, so a later
-  // render leaves our value alone.
+  // The links in the tracking preferences that show the topics in a
+  // state all read "Show topics", and the name adds which ones. The
+  // bio's editor has no label element, so it takes its name from the
+  // group label above it.
   //
   const names = [
     [
@@ -109,6 +100,9 @@ export default apiInitializer((api) => {
     ],
   ];
 
+  // A control that already has a name keeps it, which also leaves
+  // alone the ones that core fixes in a later release.
+  //
   const name = (root) => {
     for (const [selector, label] of names) {
       for (const e of root.querySelectorAll(selector)) {
@@ -119,18 +113,16 @@ export default apiInitializer((api) => {
     }
   };
 
-  // The dropdowns in the preferences are named "Filter by:" followed by
-  // the current value, which leaves out the label that they show next
-  // to them (WCAG 2.5.3). We name each with its label and its value.
-  // Core ties no label to the dropdown, so we take the label in the
-  // dropdown's controls. Where there is none, we take the group's
-  // label, and we prefer a plain label to the group's heading, since
-  // the push notifications group shows the plain one (see
-  // preferences.scss). That dropdown is named after the group's heading
-  // (Live notifications) instead, which we replace the same way. In the
-  // notification schedule the label is the day's name on the dropdown's
-  // row. We add start to it for the first dropdown and end for the
-  // second.
+  // Core's dropdowns in the preferences are named "Filter by: ", the
+  // name that the filter field inside gets. The ones for the desktop
+  // notifications carry the section's label alone. In both cases a
+  // screen reader user can't tell the dropdowns apart, and can't hear
+  // their values. We name each after its label and add the value that
+  // it shows ("Notify when, Always").
+  //
+  // The label comes from the closest place that has one. In the
+  // schedule for do not disturb that is the day's row, and the name
+  // says whether the dropdown sets the period's start.
   //
   const filter = i18n("select_kit.filter_by", { name: "" });
   const live = i18n("user.desktop_notifications.label");
@@ -160,23 +152,20 @@ export default apiInitializer((api) => {
       .join(", ");
   };
 
-  // A few names that core does set come out broken because a value
-  // that the translation needs is missing. The button that switches
-  // between the light and the dark scheme reads "Color mode, currently
-  // [missing %{mode} value]" until the user picks a mode, which leaves
-  // the default (auto) out. The button with the options for the sidebar
-  // categories shows the translation's key where its text belongs. The
-  // button that edits the status in the preferences carries such a key
-  // as its name. We replace each with the text that it was meant to
-  // have. The menus with the actions for a recently used device and for
-  // an email address are named "Select a value to filter", which says
-  // nothing about what they act on (WCAG 2.4.6). We name each after its
-  // device and its address instead.
+  // Names that core sets but that are wrong. The selector matches the
+  // broken value, so once we replace it the element no longer matches
+  // and we leave it be.
   //
-  // We find these by the broken text itself, so once core fixes them
-  // the fix here stops applying. Core also renders these attributes
-  // again whenever their values change, which is why we watch the
-  // attributes as well.
+  // The email and device dropdowns in the account preferences get the
+  // default name that select-kit uses for its filter, and we name them
+  // after the address and the device that each one changes.
+  //
+  // The color scheme selector's name needs the current mode, which
+  // core seems not to pass. We fill in the auto mode, which is at
+  // least right for a visitor who never picked one.
+  //
+  // @@ Perhaps we should read the actual mode from the interface-color
+  //    service?
   //
   const broken = [
     [
@@ -241,12 +230,15 @@ export default apiInitializer((api) => {
     }
   };
 
-  // The fields that pick the categories and the tags on the tracking
-  // tab have no name, so with nothing picked they announce nothing
-  // (WCAG 4.1.2). Their names come from the content, which lists what
-  // is picked. We tie each field to the group's label (Categories) and
-  // the row's label (Watched) and keep the content after them, so that
-  // the name says what the field is and then what it holds.
+  // The category and tag pickers in the tracking preferences sit
+  // under a group label ("Categories") and a row label ("Watched").
+  // The picker itself only names its selected items. We point
+  // aria-labelledby at both labels and then the picker, so the name
+  // reads, say, "Categories, Watched, General". The labels get an id
+  // if they have none.
+  //
+  // The observer below calls us on every change to the page, so we
+  // only write the attribute when its value differs.
   //
   const pickers = (root) => {
     for (const s of root.querySelectorAll(
@@ -268,10 +260,11 @@ export default apiInitializer((api) => {
     }
   };
 
-  // Core marks the title of each search result as a heading by giving
-  // its link the role of one. A link cannot take that role, so it stays
-  // a link and the result has no heading. We move the role to the
-  // element that holds the link.
+  // Core marks a search result's link as a heading. A role on the
+  // link replaces its link role, and a screen reader then announces
+  // the title as a heading, with nothing to say that it leads
+  // anywhere. We move the heading role to the link's parent, so the
+  // title is a heading with a link in it.
   //
   const headings = (root) => {
     for (const a of root.querySelectorAll('a.search-link[role="heading"]')) {
@@ -282,6 +275,12 @@ export default apiInitializer((api) => {
     }
   };
 
+  // Core renders these controls whenever it likes, and it resets some
+  // names on rerender. So we watch for new elements, and also for
+  // changes to aria-label and title. A fixed element no longer matches
+  // the selector that picked it, and so the writes that we make here
+  // trigger one more round at most, which then finds nothing to do.
+  //
   new MutationObserver(() => {
     name(document.body);
     repair(document.body);

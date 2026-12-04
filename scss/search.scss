@@ -1,31 +1,13 @@
+// file      : scss/search.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Search.
 //
-// The tabs above the results pick what to search for, and they are a
-// few pixels short of 44px. We give them the minimum height (see
-// controls.scss). The title of each result and the button that clears
-// the search field get a 44px target area (see target.scss). Core
-// positions that button over the field, so it keeps its absolute
-// position.
-//
-// Under each result's title sits its category's badge, close
-// enough for the two areas to overlap. We move the badge down far
-// enough for them to sit one above the other.
-//
-// Core shows that a search field has the focus on the box around it,
-// which also holds the search icon and the button that opens the
-// advanced search. Our ring (see focus.scss) added a second one on the
-// field itself. So we keep the ring on the box alone, and only while
-// the field has the focus. The panel with the search's suggestions
-// sits right under the box and covers the bottom side of any ring
-// outside it, so we draw this ring inside the box, the same as in the
-// composer (see composer.scss). Drawn inside, the ring would leave the
-// box's grey border showing as a line around it, so the border takes
-// the ring's color and the ring starts where the border ends. An
-// outline pulled inside by an offset rounds apart from the border on
-// some screens, and a gap opens between the two. An inset shadow
-// starts right at the border's inner edge, so we draw the ring as one.
-// The ring shows when the keyboard moved the focus to the field (see
-// focus-source.gjs). A click on the field colors the border alone.
+// The tabs above the full page results pick what to search for, and
+// they get the 44px target height (see controls.scss). A result's
+// link and the button that clears the search field get the target
+// area (see target.scss). The category under a result moves down a
+// little, so that its area overlaps the link's less.
 //
 .nav-pills > li .search-types__type {
   min-block-size: 44px;
@@ -44,6 +26,20 @@
   position: absolute;
 }
 
+// The search field and its buttons sit inside one bordered box. Core
+// marks the focus on the box with an outline, which our ring would
+// replace, and the ring would then cross the box's border.
+//
+// So the box keeps its border while the field has the focus, and the
+// border takes the accent, which matches the line that core draws on
+// other fields (see focus.scss). Focus from the keyboard gets a 2px
+// inset band in the accent as well, which together with the border
+// makes the 3px of our ring. It sits inside the box, where nothing
+// clips it. The field itself draws no ring.
+//
+// For the same reason the buttons in the box (advanced search, clear)
+// get a 3px inset band where other buttons get the ring.
+//
 :is(.search-menu, .search-menu-container) .search-input {
   &:focus-within {
     border: var(--d-input-border);
@@ -63,20 +59,15 @@
     outline: none !important;
   }
 
-  // The buttons in the box sit against its sides, so a ring outside
-  // them would cross the box's border. We draw their ring inside them.
-  //
   :is(.btn, a):focus-visible {
     outline: none !important;
     box-shadow: inset 0 0 0 3px var(--tertiary);
   }
 }
 
-// Core slides the panel with the suggestions down into place from
-// 10px higher. For the first frames the panel then covers the box's
-// lower edge and the ring on it. We keep the fade and drop the slide,
-// so that the panel appears where it stays. The results still slide
-// in the panel, which clips them to its edges.
+// Core slides the results panel down as it opens, and in its first
+// frames the panel draws over the box's bottom border. We keep only
+// the fade.
 //
 .search-menu .search-menu-panel {
   animation-name: fadein;

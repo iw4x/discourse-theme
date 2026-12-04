@@ -1,18 +1,16 @@
+// file      : scss/header.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Header.
 //
-// The IW4x website's header is 72px high and keeps every link at least
-// 44px in both directions. Core sizes the header in em, which ends up
-// a few pixels short of that at our type scale on desktop and shorter
-// still on phones. So we fix it at 4rem, which is 72px at the default
-// text size and grows with the user's preference.
+// We draw the header flat with a 1px rule under it in the border
+// color that core uses for content, and drop core's shadow. Core
+// makes the header 3.66em high on phones and 4em on wider screens.
+// We use 4rem on both, which seems to leave enough room for the logo
+// and the 44px controls at every text size.
 //
-// Core separates the header from the page with a drop shadow. The
-// website draws no shadows, so we replace it with a 1px rule in the
-// border color, which keeps the header visibly apart from the content
-// that scrolls under it.
-//
-// The logo link is only as tall as the logo text. We stretch it to the
-// 44px minimum target size (2.5.5) without moving the text.
+// The logo is the link home, and it gets the 44px target like every
+// other control (see controls.scss).
 //
 .d-header {
   height: 4rem;

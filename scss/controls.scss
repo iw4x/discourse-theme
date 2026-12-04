@@ -1,13 +1,20 @@
-// Control size.
+// file      : scss/controls.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Control sizes.
 //
-// WCAG 2.2 at level AAA wants every pointer target to be at least 44px
-// by 44px (2.5.5). Core sizes buttons and inputs from their padding and
-// font size, which at our type scale comes close but stays a few pixels
-// short. So we set the minimum directly. Buttons with only an icon get
-// the same minimum width so that they end up square.
+// WCAG at level AAA asks for targets of at least 44 by 44 CSS pixels
+// (2.5.5). Core's buttons and fields are shorter than that, so we
+// raise the common controls to 44px. A button with text is in
+// practice wider than that anyway, but an icon button can be
+// narrower, and so it gets the width as well.
 //
-// Note that links in text and in lists are not covered here. They are
-// sized in the component styles together with the rows that hold them.
+// Small links and badges that sit in running text can't grow without
+// breaking the line. They get a target area instead (see target.scss).
+//
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html
 //
 .btn,
 .select-kit .select-kit-header,

@@ -1,11 +1,21 @@
-// Post content.
+// file      : scss/post.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Links in posts.
 //
-// Links in a post differ from the text around them only in color,
-// which does not help readers who cannot tell the colors apart (WCAG
-// 1.4.1). So we underline them, offset from the text the same way as
-// the IW4x website does. Mentions and hashtags are drawn as chips that
-// already set them apart, and a heading's anchor link only shows on
-// hover, so those keep their look.
+// Core draws a link in a post in the link color alone, with nothing
+// else to tell it apart from the text around it. WCAG asks for more
+// than color there (1.4.1), so we underline these links. The line
+// sits a little below the baseline, which keeps it clear of most
+// descenders.
+//
+// Mentions and hashtags keep core's look, since they already show as
+// pills. The anchor that core adds next to a heading is an icon, and
+// an underline under it would look like a stray dash.
+//
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
 //
 .cooked a:not(.mention, .mention-group, .hashtag-cooked, .anchor) {
   text-decoration: underline;

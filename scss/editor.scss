@@ -1,53 +1,23 @@
+// file      : scss/editor.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Editor.
 //
-// Core uses one editor for posts and for the few fields that take
-// formatted text, such as the bio in the preferences. We draw its
-// toolbar the same way in each of them. The redesigned composer moves
-// the toolbar into its footer, outside the editor, so there we find
-// the toolbar through the composer.
-//
-// The toolbar scrolls sideways when its buttons do not fit, and core
-// then shows an arrow at the end that has the scroll hidden. The arrow
-// is as narrow as its icon, so we give it the full 44px (see
-// target.scss). When core scrolls a button into view it leaves a gap
-// for the arrow, and we widen that gap to match.
-//
-// The toolbar clips whatever extends past it, so a focus ring outside
-// a button would be cut short (see focus.scss). We draw the ring
-// inside the buttons instead.
-//
-// Firefox lets the toolbar's strip of buttons take the focus while it
-// scrolls, so that it can be scrolled with the keyboard. The scroll
-// arrow paints over the strip's edge, so we draw the strip's ring from
-// its wrapper, above the arrow. Core also draws a second ring on the
-// switch between the editors, inside our ring around the button,
-// whenever any element around it has the focus. We drop it.
-//
-// The switch's slider is as wide as the button that holds it and
-// paints over a ring's sides when the ring is inside the button. So
-// the switch keeps our ring outside, and we pad the strip's start edge,
-// where the switch sits, far enough for that ring to fit. Without that
-// padding the switch would also touch the editor's edge.
-//
-// The switch between the editors marks the active editor with a knob
-// that casts a faint glow in the accent color. We drop the glow and
-// keep the knob flat, the same as every other edge in the theme. Core
-// fills the knob with a dark accent tint, which stands out from the
-// editor's background by about 2:1. The knob is what tells the two
-// states apart, so it needs 3:1 (WCAG 1.4.11). We fill it with the
-// accent itself and draw the icon on it in the background's color.
-//
-// Core also sizes the knob from the track's height and moves it with
-// fixed offsets, which leaves it off center in its half and lets it
-// stop before the track's middle. We give the track a field's edge and
-// size everything from its halves: each icon is centered in its half
-// and the knob sits in the active half with the same gap on each side.
+// The editor's toolbar scrolls sideways when its buttons don't fit,
+// and as a scroll container it clips a focused button's ring.
+// So the ring moves onto the button's edge, as in the menus (see
+// menus.scss).
 //
 :is(.d-editor, #reply-control) {
   .d-editor-button-bar .btn:focus-visible {
     outline-offset: -3px !important;
   }
 
+  // The toolbar itself can take the focus, and there its ring would
+  // be clipped by the toolbar as it scrolls (and by the composer).
+  // So the ring is drawn as a 3px border on an ::after over the
+  // toolbar's wrapper, which does not scroll.
+  //
   .d-editor-button-bar:focus-visible {
     outline: none !important;
   }
@@ -61,6 +31,16 @@
     pointer-events: none;
   }
 
+  // The switch between the Markdown and the rich text editor. Core
+  // draws a small rounded slider, and its knob seemed hard to tell
+  // apart from the track. We make it a 64px by 32px box with a
+  // border at the 300 gray (see color.scss), and the knob a block in
+  // the accent that covers the half with the active mode's icon. The
+  // knob slides by its width plus the 2px gaps at its two sides.
+  //
+  // The slider inside the switch draws no ring, since the switch
+  // itself has the focus and gets the ring (see below).
+  //
   .composer-toggle-switch {
     --toggle-switch-width: 64px;
     --toggle-switch-height: 32px;
@@ -90,6 +70,10 @@
     transform: translateX(calc(100% + 4px));
   }
 
+  // Each icon takes one half, above the knob. The one on the knob
+  // turns to the background color, which stands at 12.9:1 against
+  // the accent in the dark scheme and at 8:1 in the light one.
+  //
   :is(.composer-toggle-switch__left-icon, .composer-toggle-switch__right-icon) {
     z-index: 1;
     inline-size: 50%;
@@ -110,15 +94,24 @@
     color: var(--secondary);
   }
 
+  // A little room before the first button keeps its ring clear of the
+  // toolbar's edge. The scroll padding keeps a focused button from
+  // stopping under a scroll button.
+  //
   .d-editor-button-bar {
     padding-inline-start: 6px;
     scroll-padding-inline: 44px;
   }
 
+  // Note that the switch does not sit in the scrolling toolbar, and so
+  // it gets the usual ring outside its edge back.
+  //
   .composer-toggle-switch:focus-visible {
     outline-offset: 3px !important;
   }
 
+  // The buttons that scroll the toolbar get the 44px target width.
+  //
   .d-editor-button-bar__scroll-btn {
     min-inline-size: 44px;
   }

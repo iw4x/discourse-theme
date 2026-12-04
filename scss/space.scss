@@ -1,11 +1,18 @@
+// file      : scss/space.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Spacing.
 //
-// Core derives nearly all its gaps and paddings from a single 4px unit
-// (--space with --space-1 to --space-12 being its multiples), which
-// leaves controls and topic list rows tightly packed. We raise the
-// unit to 6px, which grows all the derived spacing by half. Note that
-// spacing that core specifies in fixed values is not affected and is
-// handled in the component styles.
+// Core builds its whole spacing scale (--space-1 and up) as multiples
+// of --space, which it sets to 0.25rem, 4px at the default text size.
+// We found those steps rather tight around our bordered panels. A 6px
+// step makes every step half again as large, and the layout keeps its
+// proportions.
+//
+// Note that a step in pixels no longer grows with the text size.
+// Whether that is what someone who picks the largest text wants is
+// not obvious. The text itself still grows, and so far nothing seems
+// to overlap, but we haven't looked at every page that way.
 //
 :root {
   --space: 6px;

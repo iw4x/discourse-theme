@@ -1,10 +1,18 @@
+// file      : scss/badges.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Category badges.
 //
-// A category badge is a link that is only as tall as its text, so it
-// gets a 44px target area (see target.scss). Core clips the badge's
-// wrapper to cut long names short with an ellipsis, which would also
-// clip that area. The name inside the badge cuts itself short as well,
-// so we let the wrapper overflow.
+// A badge links to its category, and at its size it falls well short
+// of a 44px target, so it gets the target area (see target.scss).
+// Note, however, that core clips the badge's wrapper to show an
+// ellipsis when a long name does not fit, and that clip would cut the
+// target area off at the badge's edges. So we let the wrapper
+// overflow, and the ellipsis goes with the clip.
+//
+// @@ A long category name would now run past its box. That's fine
+//    with the names that we have today, but should one ever get long,
+//    could the target area move to an element outside the clip?
 //
 .badge-category__wrapper {
   @include target-area;

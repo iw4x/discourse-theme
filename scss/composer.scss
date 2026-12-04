@@ -1,37 +1,19 @@
+// file      : scss/composer.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Composer.
 //
-// We use core's redesigned composer (the enable_composer_redesign
-// setting) and keep its layout with a few changes.
-//
-// On desktop core floats the composer as a card that lines up with the
-// page column's left edge. We center it in the window instead. Core
-// also sets the card off from the page with a wide, faint shadow, which
-// Firefox draws in visible bands. We replace the shadow with a border
-// in the grey that we use for control edges (see color.scss), which
-// reaches the 3:1 that WCAG wants for a component's boundary (1.4.11).
-//
-// Our focus ring (see focus.scss) sits outside the element that has
-// the focus. The redesign packs its controls tightly. Its rows touch
-// each other. Its header clips what extends past it, and so does its
-// toolbar, whose scroll arrow also overlaps the button next to it. So
-// in the composer the ring was cut short in many places, and there we
-// draw it inside the element instead.
-//
-// In the dark scheme the ring has the same color as a primary button's
-// fill. On such a button we draw it in the button's text color and
-// keep a band of fill around it, which shows in each scheme.
-//
-// The editor's toolbar is drawn the same way in every editor (see
-// editor.scss).
-//
-// On phones the redesign draws the button that sends the post without
-// its fill. We restore the fill so that it looks the same as every
-// other primary button.
+// Without the sidebar and with the preview hidden, core leaves the
+// narrow composer at the window's left edge. We center it under the
+// content.
 //
 body:not(.has-sidebar-page) #reply-control:not(.fullscreen).hide-preview {
   margin-inline: auto;
 }
 
+// The composer is drawn flat like the header (see header.scss), with
+// a border in place of core's shadow. Its bottom edge is the window's.
+//
 #reply-control {
   box-shadow: none;
 
@@ -40,17 +22,30 @@ body:not(.has-sidebar-page) #reply-control:not(.fullscreen).hide-preview {
     border-block-end: none;
   }
 
+  // The composer seems to clip its contents, at least the ring of an
+  // element that touches its edge was cut off when we tried. As in the
+  // menus (see menus.scss), the ring moves onto the element's edge.
+  //
   :focus-visible {
     outline-offset: -3px !important;
   }
 
+  // On the primary button the ring is the same lime as the fill in the
+  // dark scheme and would vanish into it. So the ring takes the
+  // button's text color and moves a further 3px in, onto the fill.
+  //
   .btn-primary:focus-visible {
     outline-color: var(--d-button-primary-text-color) !important;
     outline-offset: -6px !important;
   }
-
 }
 
+// Core's redesigned composer draws the save button as text on a
+// transparent background. We keep the filled primary button, which
+// marks the composer's main action the same way as everywhere else.
+// Note that the button variables don't reach it there, and so we
+// apply them again.
+//
 .composer-footer .submit-panel .save-or-cancel .btn.btn-primary {
   background: var(--d-button-primary-bg-color);
   color: var(--d-button-primary-text-color);

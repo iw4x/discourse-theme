@@ -1,62 +1,44 @@
+// file      : javascripts/discourse/api-initializers/preferences.gjs
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 import { apiInitializer } from "discourse/lib/api";
 import getURL from "discourse/lib/get-url";
 import { i18n } from "discourse-i18n";
 
 // Preferences.
 //
-// Core lists the settings on each tab as one run of groups. Each group
-// is named by a label, but nothing says which groups belong together.
-// We split the run into sections and open each with a heading and a
-// line that says what the section holds (WCAG 2.4.10). The page then
-// reads as a few short lists and a reader who uses headings to move
-// around can jump between them. The tab's name goes above the sections
-// as the page's heading, since core gives the page none. The styles
-// that draw each section as a panel are in preferences.scss.
+// Core renders each preferences tab as one long column of control
+// groups, some with a label and some with none, and with little to
+// say how they relate. We split each tab into titled sections and
+// add the hints and row text that core leaves out. The tab also gets
+// a title with a short description. WCAG at level AAA asks for
+// headings that organize the content (2.4.10), and at level A for the
+// relations that the layout shows to be there in the markup as well
+// (1.3.1).
 //
-// We insert each heading before its section's first group and leave
-// core's elements where they are, so the page is still read in the
-// markup's order. Since some groups only show when the site enables
-// them (the linked accounts, for example), a section starts at its
-// first group that is present. We tell the tabs apart by their groups
-// as well. The route changes before core renders the new tab, so for a
-// moment it would name a tab whose groups are not there yet.
+// Could we do this through outlets? Core offers them for only a few
+// of these spots, so we work on the rendered page. A mutation
+// observer runs update() after every render, which finds the tab from
+// the groups that are on the page and adds whatever is missing. Every
+// element that we add carries the tab's name in data-preferences, so
+// that the next tab (core reuses the form) can drop what belongs to
+// the last one.
 //
-// Where core shows a bare button, we put a line next to it that says
-// what the button does, so that the row reads like the others. Where
-// core already has such a line, the row repeats it and we hide core's
-// copy, so that core still decides when the line shows.
+// Note that core rerenders some parts while the user works in a tab,
+// and our additions have to survive that. So update() never assumes
+// that what it added last time is still in place, and only writes
+// what differs (see set()).
 //
-// On the account tab the profile picture opens the page, in a card
-// that also shows the user's name and links to the profile. Core
-// renders the picture's group after the username, inside a block that
-// it may render again, so moving that group to the top could confuse
-// it. We build the card from our elements instead and hide core's
-// group. The card's button presses core's button, so the picture is
-// still changed through core's dialog.
+// For details see:
 //
-// Core shows the username as text with a button that switches to a
-// field for a new name. We switch to the field right away and keep it
-// there, so the username reads as an input that the user can change in
-// place. Core's buttons that save and cancel the new name stay hidden
-// until the name differs from the current one, and canceling puts the
-// current name back. While the field shows, core leaves out the line
-// that says how others can mention the user and ties no label to the
-// field. We add both.
-//
-// Core also shows only an icon on the button that edits the status. We
-// give it a label (WCAG 2.4.4 and 2.5.3).
+// https://www.w3.org/WAI/WCAG22/Understanding/section-headings.html
+// https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html
 //
 export default apiInitializer((api) => {
-  // Each tab lists its sections and each section the rows that it
-  // holds, by a selector that matches the row among the form's
-  // children. Most rows are core's groups, which carry a class that
-  // names them, but the featured topic's group is only known by its
-  // button. On the emails tab core puts every setting in one group, so
-  // there the rows are the group's controls, and the first group on the
-  // notifications tab holds two settings the same way. Plugins add
-  // their settings to the notifications tab inside an outlet, which we
-  // reach through the outlet's wrapper. A section whose heading says
-  // enough is marked to go without a description.
+  // Selectors that the tables below share. The email settings are
+  // three dropdowns in the same kind of group, and only the first two
+  // have an id. Plugins render their notification settings into an
+  // outlet, and we reach them through its wrapper.
   //
   const email = ".control-group.pref-email-settings > .controls";
   const messages = "#user-email-messages-level";
@@ -66,6 +48,17 @@ export default apiInitializer((api) => {
   const tracking = ".user-preferences__tracking-categories-tags-wrapper > div";
   const other = ".control-group.other";
 
+  // The sections in each tab. A section is a key (which picks its
+  // title and description in the locale) and the control groups in it.
+  // Its heading goes before the first group that is on the page, so
+  // it does not matter when the site's settings leave a group out. A
+  // section without a description is one where its title seems to say
+  // enough next to the controls.
+  //
+  // The tab itself is the first one in this table with any of its
+  // groups on the page. Core's tabs don't share groups, so there is
+  // no ambiguity, at least for now.
+  //
   const tabs = {
     account: [
       ["identity", [".control-group.pref-username"]],
@@ -197,11 +190,16 @@ export default apiInitializer((api) => {
     ],
   };
 
+  // The user whose preferences these are, which is not necessarily
+  // the current user (staff can edit other users' preferences).
+  //
   const user = () => api.container.lookup("controller:user")?.model;
 
-  // Each row names the controls that hold the button, then the row's
-  // title, then its description. A line whose text comes out empty is
-  // left out.
+  // Rows that hold a button and nothing to explain it. Each gets a
+  // title and a description before the controls, computed on every
+  // update since they describe the current state. The password
+  // reset row says where the email goes. The two-factor row says
+  // whether it is on, and the passkeys row says when there are none.
   //
   const rows = [
     [
@@ -259,28 +257,34 @@ export default apiInitializer((api) => {
     ],
   ];
 
-  // Some settings come without a line that says what they do, and core
-  // offers no way to add one. Each hint names the element that it goes
-  // after, the control that it describes and the key that names it. A
-  // hint that serves several rows works its key out from the row. The
-  // text is ours by default, and a hint whose text quotes a value from
-  // the site's settings names that value too. On the tracking tab and
-  // on the users tab core has the line for some rows but puts it after
-  // the row, where it cannot sit between the label and the control. For
-  // those rows the hint copies core's line and core's copy is hidden
-  // (see preferences.scss).
-  //
   const settings = () => api.container.lookup("service:site-settings");
 
+  // Hints are short texts under a label that say what a control does.
+  // Each is tied to its control with aria-describedby, so a screen
+  // reader reads it along with the name. An entry names the anchor
+  // that the hint follows and the control in the anchor's group, then
+  // the hint's key. Last comes a function that returns the text, for
+  // the few hints whose text needs more than a lookup in our locale.
+  // The rest default to ours(), which does that lookup.
+  //
   const ours = (key, values) => (anchor, tab) =>
     i18n(themePrefix(`preferences.${tab}.hints.${key}`), values?.());
 
+  // Some hints already exist in core as an .instructions element, but
+  // below the whole row where nothing ties them to the control. For
+  // those hints we copy core's text, and preferences.scss hides the
+  // original.
+  //
   const instructions = (anchor) => {
     const next = anchor.parentElement.nextElementSibling;
 
     return next?.matches(".instructions") ? next.textContent.trim() : "";
   };
 
+  // The tracking rows get their key from the row's class, and the
+  // email replies hint says how long core waits before it sends one,
+  // from the site setting.
+  //
   const hints = [
     [".user-hide-profile .checkbox-label", "input", "hide_profile"],
     [".pref-bio > .control-label", "textarea", "bio"],
@@ -317,10 +321,8 @@ export default apiInitializer((api) => {
     ],
   ];
 
-  // Core shows the field that picks the members who may message the
-  // user without a label. We give the field one, in the place where a
-  // row's label stands. The field takes its name from it as well (see
-  // accessible-names.gjs).
+  // The picker for the users who may message the user has no label of
+  // any kind, and gets core's text for it as a label.
   //
   const captions = [
     [
@@ -329,11 +331,14 @@ export default apiInitializer((api) => {
     ],
   ];
 
-  // A field whose value takes a set form shows that form until the
-  // user types.
+  // The website field takes a full address, and the placeholder shows
+  // how one starts.
   //
   const placeholders = [["#edit-website", "https://"]];
 
+  // Icon buttons that get a visible label, since the icon alone seems
+  // too cryptic in a list of settings.
+  //
   const labels = [
     [
       ".pref-user-status .controls .btn",
@@ -341,6 +346,8 @@ export default apiInitializer((api) => {
     ],
   ];
 
+  // Create an element that we add, tagged with its tab.
+  //
   const element = (tab, tag, className, text) => {
     const e = document.createElement(tag);
 
@@ -396,6 +403,13 @@ export default apiInitializer((api) => {
     return header;
   };
 
+  // The account tab opens with a card that shows the user's avatar and
+  // names, with buttons to change the picture and to view the profile.
+  // Core puts the avatar control further down among the other
+  // settings, and we keep that one (hidden by preferences.scss) and
+  // click it from the card's button. The avatar's alt text is
+  // empty, since the name next to it says who it is.
+  //
   const profile = () => {
     const card = element("account", "div", "preferences-profile");
     const avatar = element("account", "img", "avatar");
@@ -431,9 +445,10 @@ export default apiInitializer((api) => {
     return card;
   };
 
-  // Setting an element's text replaces its child nodes even when the
-  // text stays the same, which our observer would see as a change. So
-  // we only write values that differ.
+  // Write a property only when its value differs. Setting textContent
+  // replaces the text node even when the text is the same, the
+  // observer sees that as a change, and update() would then run again
+  // and again.
   //
   const set = (e, property, value) => {
     if (e[property] !== value) {
@@ -441,6 +456,8 @@ export default apiInitializer((api) => {
     }
   };
 
+  // While the model loads, the username comes from core's markup.
+  //
   const username = (form) =>
     user()?.username ??
     form
@@ -448,6 +465,10 @@ export default apiInitializer((api) => {
       ?.textContent.trim() ??
     "";
 
+  // Bring the card up to date with the user. The picture may have
+  // changed since the last render, and so may the name. The change
+  // button only shows when core offers the avatar control.
+  //
   const sync = (form, card) => {
     const image = form.querySelector(".pref-avatar img.avatar");
 
@@ -479,6 +500,16 @@ export default apiInitializer((api) => {
       !form.querySelector("#edit-avatar");
   };
 
+  // Core shows the username as text with an edit button, and the field
+  // only once that button was pressed. We open the editor right away,
+  // so the username reads like every other field. Its save and cancel
+  // buttons only show once the value changed (see the input handler
+  // below). Each edit button is clicked once, since core renders a new
+  // one when the editor closes.
+  //
+  // The field gets core's label as its name, and core's short
+  // instructions for the username as its hint.
+  //
   const account = (form) => {
     if (!form.querySelector(":scope > .preferences-profile")) {
       form.querySelector(":scope > .preferences-title").after(profile());
@@ -486,19 +517,10 @@ export default apiInitializer((api) => {
 
     sync(form, form.querySelector(":scope > .preferences-profile"));
 
-    // The username shows as a field that is ready for a new name.
-    //
     const group = form.querySelector(":scope > .pref-username");
     const edit = group?.querySelector(".username-preference__edit-username");
     const input = group?.querySelector(".username-preference__input");
 
-    // The button toggles the editing state and core only renders the
-    // field on its next pass. Until then our observer can call us more
-    // than once, since the elements that we insert count as changes
-    // too, and a second click would switch the state back. So we click
-    // each button once. After a cancel core renders a new button, which
-    // gets its click in turn.
-    //
     if (edit && !clicked.has(edit)) {
       clicked.add(edit);
       group.classList.remove("is-changed");
@@ -524,6 +546,10 @@ export default apiInitializer((api) => {
       );
       input.setAttribute("aria-describedby", "preferences-username-hint");
 
+      // Cancel closes the editor and the button with the focus goes
+      // away with it. We open the editor again above and put the focus
+      // back in the new field, where the user was.
+      //
       if (refocus) {
         refocus = false;
         input.focus();
@@ -531,6 +557,8 @@ export default apiInitializer((api) => {
     }
   };
 
+  // Bring the page in line with the tables above.
+  //
   const update = () => {
     const form = document.querySelector(".user-preferences .form-vertical");
     const tab =
@@ -541,10 +569,8 @@ export default apiInitializer((api) => {
         )
       );
 
-    // Core clears a tab's groups when the user moves to another tab,
-    // but whatever we put before the first group lies outside what it
-    // clears. We remove our elements ourselves once their tab's groups
-    // are gone.
+    // Drop what we added for another tab, and anything left behind
+    // when core replaced the form.
     //
     for (const e of document.querySelectorAll("[data-preferences]")) {
       if (!form?.contains(e) || e.dataset.preferences !== tab) {
@@ -556,6 +582,8 @@ export default apiInitializer((api) => {
       return;
     }
 
+    // A tab that we don't know keeps core's layout.
+    //
     form.classList.toggle("preferences-panels", Boolean(tab));
 
     if (!tab) {
@@ -569,6 +597,9 @@ export default apiInitializer((api) => {
       form.prepend(title(tab));
     }
 
+    // A heading that is no longer right before its section's first
+    // group was moved by a rerender, and we put it back.
+    //
     for (const [key, groups, { described = true } = {}] of tabs[tab]) {
       const first = groups
         .map((g) => form.querySelector(`:scope > ${g}`))
@@ -634,9 +665,6 @@ export default apiInitializer((api) => {
 
         set(hint, "textContent", content);
 
-        // The control can render after its label (the bio's editor
-        // does), so we tie the hint to it on whichever pass finds it.
-        //
         const target = anchor
           .closest(".controls, .control-group")
           .querySelector(control);
@@ -661,10 +689,6 @@ export default apiInitializer((api) => {
       account(form);
     }
 
-    // Core renders these buttons with the icon alone and marks them as
-    // such (no-text). We drop the mark so that they take the padding of
-    // a button with text.
-    //
     for (const [selector, label] of labels) {
       for (const b of form.querySelectorAll(selector)) {
         if (!b.querySelector(".d-button-label")) {
@@ -675,8 +699,8 @@ export default apiInitializer((api) => {
     }
   };
 
-  // We show the buttons that save and cancel a new username only once
-  // the field holds a name that differs from the current one.
+  // The username's save and cancel buttons show while the value differs
+  // from the current username (see preferences.scss).
   //
   document.addEventListener("input", (e) => {
     if (e.target.matches?.(".pref-username .username-preference__input")) {
@@ -689,9 +713,9 @@ export default apiInitializer((api) => {
     }
   });
 
-  // Canceling makes core leave the editing state, which removes the
-  // button that had the focus. We return the focus to the field once
-  // the field is back.
+  // Set when the user cancels the username edit, so that account()
+  // puts the focus back. The click is caught in the capture phase,
+  // before core's handler removes the button.
   //
   let refocus = false;
   const clicked = new WeakSet();
@@ -709,6 +733,10 @@ export default apiInitializer((api) => {
     true
   );
 
+  // Core renders the tabs whenever it likes, so update() runs after
+  // every change to the page. A round that adds elements triggers one
+  // more round, which then finds everything in place.
+  //
   new MutationObserver(update).observe(document.body, {
     childList: true,
     subtree: true,
@@ -716,11 +744,8 @@ export default apiInitializer((api) => {
 
   update();
 
-  // The calendar tab offers links that keep a calendar app in step
-  // with the user's events. The forum runs no events, so the tab has
-  // nothing to offer but its description. We hide the tab (see
-  // preferences.scss) and send whoever opens its address to the
-  // account tab.
+  // We hide the calendar subscriptions tab (see preferences.scss), and
+  // a link that still leads there goes to the account tab.
   //
   api.onPageChange((url) => {
     const calendar = /\/preferences\/calendar-subscriptions\/?(?=[?#]|$)/;

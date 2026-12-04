@@ -1,19 +1,26 @@
+// file      : javascripts/discourse/api-initializers/focus-source.gjs
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 import { apiInitializer } from "discourse/lib/api";
 
 // Focus source.
 //
-// The browser counts a text field with the focus as :focus-visible
-// however the field got the focus, since the user may type into it
-// next. Our ring (see focus.scss) then shows on a field that the user
-// clicked, and on one that a script focused after a click, such as the
-// username field once its edit button opens it. Whenever the focus
-// moves, we note on the page's root element whether a key went down
-// after the pointer's last press. The ring on a text field then shows
-// only when the keyboard moved the focus there.
+// The browser matches :focus-visible on a text field however the
+// focus got there, presumably on the theory that the user is about to
+// type. For our ring (see focus.scss) that is wrong after a click, so
+// we keep track of which kind of input came last. Key presses and
+// pointer presses are both caught in the capture phase, ahead of any
+// handler that might stop them. When the focus moves, we copy the
+// last one to data-focus-source on the root element, where focus.scss
+// reads it.
 //
-// Note that we read the source when the focus moves, not when the key
-// goes down, so typing into the field that has the focus changes
-// nothing until the focus moves again.
+// Note that the source is only copied on focusin. Typing into a field
+// that the user clicked into leaves it at pointer, so the ring does
+// not appear halfway through a word. It changes with the next move.
+//
+// Why only write when the value differs? Every write to a data
+// attribute on the root element makes the browser recheck the styles
+// that depend on it, and focusin fires a lot.
 //
 export default apiInitializer(() => {
   const root = document.documentElement;

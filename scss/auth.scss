@@ -1,31 +1,27 @@
-// Sign-in and sign-up pages.
+// file      : scss/auth.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Login and signup pages.
 //
-// Core lays out both pages with labels that float inside the fields,
-// puts the provider buttons (GitHub, Discord) beside the form on
-// desktop and above it on phones, and keeps the site header above it
-// all. We rebuild both pages into a single card that reads from top to
-// bottom. The heading comes first and the form with its button follows
-// it. Below the form a separator leads to the provider buttons, and
-// the link to the other page closes the card. On wide windows the
-// provider buttons move into a second column next to the form, with
-// the separator running down between the two.
+// Core lays the two pages out differently from each other, with the
+// provider buttons above the form on phones and beside it on
+// desktop, and with labels that float inside the fields. We rebuild
+// both pages into one card that reads from top to bottom. The heading
+// comes first, then the form with its labels above the fields, then
+// a separator that leads to the provider buttons. The link to the
+// other page closes the card. On a wide window the provider buttons
+// move into a second column, with the separator as a vertical rule
+// between the two.
 //
-// Core nests these parts in wrappers that differ between the two pages
-// and between desktop and phones. It seems cleaner to flatten the
-// wrappers with display: contents and place the parts ourselves (with
-// flex order in one column and with grid areas in two) than to restyle
-// each wrapper in turn.
-//
-// The theme sets the sizes and colors everywhere else, and we keep
-// them. The fields and buttons are at least 44px tall (see
-// controls.scss), and so are the links in the form. Secondary text uses
-// the greys that reach 7:1 (see color.scss). Links in text are
-// underlined since their color alone does not set them apart from the
-// text around them (1.4.1).
+// Core nests these parts in wrappers that differ between the pages
+// and between phones and desktop. Restyling each wrapper in turn
+// seemed hopeless, so we flatten them with display: contents and
+// place the parts ourselves, with flex order in one column and with
+// grid areas in two.
 //
 
-// The narrowest window that still fits both columns at their full
-// width.
+// The narrowest window where both columns fit at full width, with the
+// gaps and the padding around them.
 //
 $auth-two-column-min: 54rem;
 
@@ -36,26 +32,20 @@ $auth-two-column-min: 54rem;
   --auth-padding: var(--space-6);
   --auth-rule: 1px solid var(--content-border-color);
 
-  // Both pages are there to get the user through a single form, and
-  // everything in the header leads away from it (its sign-in button
-  // even leads back to the page itself). So we drop the header, which
-  // also leaves the form as the first thing on the page.
+  // Both pages are there to get the user through one form, and every
+  // link in the header leads away from it. So the header goes, and
+  // the form becomes the first thing on the page (see also auth.gjs).
   //
   .d-header-wrap {
     display: none;
   }
 
-  // We center the card in the window at its content's height. Note
-  // that core gives the form a minimum height that it computes from the
-  // header's (--header-offset), which would stretch the card to nearly
-  // the full window. So we drop that minimum, let the outlet's wrapper
-  // fill the window, and center the card in its grid row. On phones
-  // core also pads the page at the bottom, which would make it scroll.
-  //
   #main {
     padding-block-end: 0;
   }
 
+  // Without the header the card is centered in the full window height.
+  //
   #main-outlet-wrapper {
     min-block-size: 100dvh;
     margin-block: 0;
@@ -82,6 +72,9 @@ $auth-two-column-min: 54rem;
       padding: var(--auth-padding);
     }
 
+    // The wrappers that we flatten (see above). The last selector picks
+    // the outlet's wrapper around our separator (see auth.gjs).
+    //
     .login-left-side,
     .login-right-side,
     .login-body > div:not([class]),
@@ -94,10 +87,8 @@ $auth-two-column-min: 54rem;
       display: contents;
     }
 
-    // Core draws two separators (the second on phones only) and, on
-    // the sign-up page, a progress bar of three dots without labels. We
-    // draw a single separator for both pages instead (see auth.gjs),
-    // and the heading already says which page this is.
+    // Core's separator and the signup progress bar. Our separator
+    // takes their place.
     //
     .login-right-side::before,
     .login-or-separator,
@@ -105,6 +96,8 @@ $auth-two-column-min: 54rem;
       display: none;
     }
 
+    // In one column every part takes a full flex row.
+    //
     .login-welcome-header,
     #login-form,
     .login-page-cta__login,
@@ -126,10 +119,10 @@ $auth-two-column-min: 54rem;
       padding: 0;
     }
 
-    // Core puts the provider buttons after the link to the other page
-    // on the sign-up page, and before the form on phones. In one column
-    // we move them, and the separator above them, after the form's
-    // button.
+    // The parts without an order keep their place at the top, from the
+    // heading down to the submit button. After them come the signup
+    // disclaimer and the separator. The providers follow, and the link
+    // to the other page ends up at the bottom.
     //
     .signup-page-cta__disclaimer {
       order: 1;
@@ -159,6 +152,12 @@ $auth-two-column-min: 54rem;
       }
     }
 
+    // Core floats each label inside its field, where it reads as a
+    // placeholder and shrinks into the border on focus. We put the
+    // label above the field as plain bold text. The password links
+    // share the label's row on the right, and the toggle that shows the
+    // password sits next to the field.
+    //
     #login-form {
       display: flex;
       flex-direction: column;
@@ -180,13 +179,6 @@ $auth-two-column-min: 54rem;
           grid-column: 1 / -1;
         }
 
-        // Labels go above their fields where core floats them
-        // inside. A floating label shrinks into the border as soon as
-        // the user types and is hard to read there, while a label above
-        // the field stays put. The password links share the label's
-        // row, and the button that shows the password shares the
-        // field's.
-        //
         input {
           grid-row: 2;
           box-sizing: border-box;
@@ -219,10 +211,8 @@ $auth-two-column-min: 54rem;
           grid-column: 2;
         }
 
-        // Core keeps the link that emails a sign-in link invisible
-        // until there is a name in the field, yet still reserves its
-        // space, which leaves a gap under the field. We take it out of
-        // the layout until it shows.
+        // The link that emails a login link needs the username, and
+        // until it is filled in core only marks the link with a class.
         //
         #email-login-link.no-login-filled {
           display: none;
@@ -233,6 +223,9 @@ $auth-two-column-min: 54rem;
         }
       }
 
+      // The links in the form get the 44px target height (see
+      // controls.scss).
+      //
       a {
         display: inline-flex;
         align-items: center;
@@ -250,6 +243,10 @@ $auth-two-column-min: 54rem;
       text-align: center;
     }
 
+    // The separator is a short word between two rules. In one column
+    // the rules run sideways, and in two columns (see below) they turn
+    // into a vertical line.
+    //
     .auth-separator {
       display: flex;
       align-items: center;
@@ -264,13 +261,16 @@ $auth-two-column-min: 54rem;
       }
     }
 
-    // Without any provider buttons the form needs no separator.
+    // Without provider buttons the separator goes as well.
     //
     :is(.login-body, .signup-body):not(:has(#login-buttons .btn))
       .auth-separator {
       display: none;
     }
 
+    // The provider buttons stack at full width, and a long label wraps
+    // onto a second line in the button.
+    //
     #login-buttons {
       display: flex;
       flex-direction: column;
@@ -284,16 +284,15 @@ $auth-two-column-min: 54rem;
         font-size: var(--font-0);
       }
 
-      // Core cuts long labels short with an ellipsis, which hides them
-      // once the user increases the text spacing (1.4.12). We let them
-      // wrap.
-      //
       .btn-social-title,
       .d-button-label {
         white-space: normal;
       }
     }
 
+    // The question before the link to the other page ("No account
+    // yet?") runs inline with the link.
+    //
     .login-page-cta__no-account-yet,
     .signup-page-cta__existing-account {
       display: inline;
@@ -308,6 +307,9 @@ $auth-two-column-min: 54rem;
       }
     }
 
+    // Links in text are underlined, since their color alone does not
+    // set them apart (see post.scss).
+    //
     #login-form a,
     .signup-page-cta__disclaimer a,
     #new-account-link .d-button-label,
@@ -324,9 +326,9 @@ $auth-two-column-min: 54rem;
       font-size: var(--font-0);
     }
 
-    // On wide windows the provider buttons go into a second column and
-    // the separator runs down between the two. The card is then as wide
-    // as its columns.
+    // Two columns. The form and everything that belongs to it fill the
+    // left column, the providers the right one, and the separator runs
+    // between them.
     //
     @media (width >= $auth-two-column-min) {
       --auth-padding: var(--space-10);

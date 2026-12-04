@@ -1,3 +1,6 @@
+// file      : javascripts/discourse/components/post-edits-indicator.gjs
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 import PostMetaDataEditsIndicator, {
   historyHeat,
 } from "discourse/components/post/meta-data/edits-indicator";
@@ -5,13 +8,13 @@ import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
 
-// Post edit history button.
+// Post edits indicator.
 //
-// Core shows the number of edits on the button and names it "post edit
-// history", so the name does not contain the visible text (WCAG 2.5.3,
-// see post-date.gjs). We start the name with the count. A wiki post
-// without edits shows no count, and its name stays as core has it. The
-// rest is core's component as is.
+// Core shows the number of edits on the button ("2") and names it
+// "Post edit history", so the name leaves the number out. As with
+// the post date (see post-date.gjs), we put the visible text first
+// ("2 edits, post edit history"). A post without edits has no
+// number on its button, and there core's name already fits.
 //
 export default class PostEditsIndicator extends PostMetaDataEditsIndicator {
   get ariaLabel() {

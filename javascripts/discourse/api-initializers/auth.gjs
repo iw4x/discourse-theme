@@ -1,12 +1,11 @@
+// file      : javascripts/discourse/api-initializers/auth.gjs
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 import { apiInitializer } from "discourse/lib/api";
 import { i18n } from "discourse-i18n";
 
-// Sign-in and sign-up pages.
-//
-// Core draws a separator between the form and the provider buttons
-// only on the sign-up page on phones, and in a spot that our layout
-// does not use. So we render one on both pages after the form's
-// buttons and let auth.scss place it.
+// Separator between the login and signup forms and the provider
+// buttons, which auth.scss places.
 //
 const AuthSeparator = <template>
   <div class="auth-separator">
@@ -18,13 +17,23 @@ export default apiInitializer((api) => {
   api.renderInOutlet("login-after-modal-footer", AuthSeparator);
   api.renderInOutlet("create-account-after-modal-footer", AuthSeparator);
 
-  // Core numbers the sign-in form's controls with a tabindex above zero
-  // to set their order. Such numbers move the controls ahead of
-  // everything else on the page, and here they also send the focus
-  // past the link that emails a sign-in link, which the user reaches
-  // only after the button (WCAG 2.4.3). The form's markup follows the
-  // order in which the form reads, so we drop the numbers and let the
-  // focus follow the markup.
+  // Core gives the login form's controls a positive tabindex (1 to 3),
+  // which puts them ahead of everything else on the page in the Tab
+  // order and, among themselves, in the order of those numbers. That
+  // order seems to follow an older form layout. In ours Tab then jumps
+  // between the fields and the links in an order that the page does
+  // not show, which is what WCAG asks to avoid (2.4.3). Our layout
+  // already puts the form first, so we drop the positive values and
+  // let the order follow the page.
+  //
+  // The form comes and goes with the route, and so we watch the page
+  // for it. The query only looks inside the form, which seems cheap
+  // enough to run on every change, though perhaps observing a
+  // narrower target than the whole body would do as well.
+  //
+  // For details see:
+  //
+  // https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html
   //
   const order = (root) => {
     const controls = root.querySelectorAll(

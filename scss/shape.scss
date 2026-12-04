@@ -1,8 +1,11 @@
+// file      : scss/shape.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Corners.
 //
-// The IW4x website uses square corners throughout and so do we. Core
-// takes most radii from the tokens below so zeroing them is enough to
-// square nearly everything.
+// iw4x.io draws every box with square corners, and so do we. Most
+// rounding in core comes from the radius tokens below, so setting
+// them to zero squares off nearly everything at once.
 //
 :root {
   --token-radius-small: 0;
@@ -20,10 +23,11 @@
   --category-badge-border-radius: 0;
 }
 
-// Core rounds avatars and the topic timeline handle with fixed values
-// that bypass the tokens, so we square them explicitly. The counts of
-// new and unread posts get the same treatment. The focus ring follows
-// an element's corners, and around a rounded count it drew a pill.
+// Nearly, since a few elements hard-code their radius and ignore the
+// tokens. Avatars are the obvious case, where core rounds the picture
+// into a circle. Note that the rules that do this vary from one place
+// to the next, some of them quite specific, and we would rather not
+// chase each one. So the reset is !important.
 //
 img.avatar,
 .avatar-wrapper,

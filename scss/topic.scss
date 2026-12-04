@@ -1,56 +1,13 @@
-// Topic page.
+// file      : scss/topic.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Topic.
 //
-// The links around the posts are small. Above the posts there are the
-// topic title and its category badge. Each post's header has the
-// author's name and the post date, and the timeline beside the posts
-// has dates as well. Each of these links gets a 44px target area (see
-// target.scss).
-//
-// Some of them sit too close together for two such areas. The category
-// badge sits right under the title, and the post date sits right after
-// the button that shows the post's edit history. So we move the badge
-// and the date away from their neighbors far enough for the two areas
-// to sit side by side without overlapping. The edit history button
-// shows only an icon with a count and gets the 44px minimum width that
-// other buttons with only an icon have (see controls.scss).
-//
-// The author's name is the exception to the target areas. Core cuts
-// long names short by clipping the name's container, which would clip
-// the area as well, and a 44px name would push the user title below
-// the avatar. So we rely on the avatar, which links to the same
-// profile and is at least 44px in both directions. WCAG allows a
-// smaller target when an equivalent one on the page has the full size
-// (2.5.5).
-//
-// On desktop core puts the user title on the same line as the name,
-// where it competes with the name and the badge that marks staff. We
-// move it under the name, as core already does on phones, so that the
-// two stack next to the avatar.
-//
-// Core then aligns the header with the avatar's top edge and leaves
-// the two lines a bit taller than the avatar, so they sit a few pixels
-// off its center. We give the header the avatar's height (48px), set
-// the two lines tight enough to fit in it, and center everything in
-// the header on it. On desktop the post's body starts higher than the
-// avatar (core pads them with --space-3 and --space-4), so we move the
-// header down by the difference.
-//
-// On wider screens core keeps a long post's avatar in view while the
-// post scrolls past, with the avatar stuck under the header. The avatar
-// then drifts away from the header that we center on it above, so we
-// keep it in place at the post's top.
-//
-// A note between posts (that the topic was closed, for example) shows
-// an icon, then the text, then buttons to edit the note for staff.
-// Core pads the three down from the note's top edge by different
-// amounts. These line up with its spacing but not with ours, so the
-// icon sat a few pixels below the text, with the buttons lower still.
-// We pad the icon the same as the text and center the buttons on the
-// text's first line.
-//
-// Note that the post date link is inline by default. In our tests a
-// click just past the date's right edge then missed the link
-// (Firefox), so we make the links in the post info inline blocks.
+// The topic's title and its category badge get the target area (see
+// target.scss). The badge sits right under the title, so it also
+// moves down, which makes the areas overlap less. Probably not
+// by enough for a long title that wraps, but we haven't seen a
+// problem in practice.
 //
 #topic-title {
   .fancy-title,
@@ -63,11 +20,19 @@
   }
 }
 
+// Core lets the author's avatar follow the reader down a long post.
+// It seems more distracting than useful, so we leave it at the top of
+// its post.
+//
 .topic-post.sticky-avatar > article > .row > .topic-avatar {
   position: static;
   margin-block-end: 0;
 }
 
+// The line with the author's name and the post's date. On desktop it
+// moves up closer to the post's top edge, and a long user title wraps
+// onto a line below the name.
+//
 .desktop-view .topic-meta-data {
   margin-block-start: calc(var(--space-4) - var(--space-3));
   padding-block-end: 0;
@@ -81,6 +46,11 @@
   }
 }
 
+// The line is at least as tall as the 48px avatar beside it, with
+// its contents centered on it. Its links get the target area and its
+// buttons the 44px width. Note that the date usually follows the
+// edits indicator, and a little room keeps their areas apart.
+//
 .topic-meta-data {
   min-block-size: 48px;
   align-items: center;
@@ -103,6 +73,11 @@
   }
 }
 
+// Small actions (the notice that a topic was closed, say) show an
+// avatar and a line of text. The padding moves the avatar down to the
+// text's first line. The buttons, at 44px, are centered on that line,
+// half a line height down and 22px up.
+//
 .small-action {
   .topic-avatar {
     padding-block-start: 1.15em;
@@ -113,6 +88,11 @@
   }
 }
 
+// The timeline's start and end dates are links that jump to the
+// topic's first and last posts, and they get the target area. They
+// also move up a layer, so that the scroll area next to them does not
+// cover their areas.
+//
 .topic-timeline :is(.start-date, .now-date) {
   @include target-area;
   z-index: 1;

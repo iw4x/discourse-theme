@@ -1,42 +1,29 @@
+// file      : scss/preferences.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Preferences.
 //
-// A tab opens with the tab's name, followed by sections that each
-// start with a heading, and on the account tab a card with the user's
-// picture comes between the two. We insert all of these and mark the
-// tabs that we lay out this way (see preferences.gjs). We draw the card
-// and each section as a panel. A section's heading and each of core's
-// groups that follow it become the panel's rows and a rule separates
-// the rows. The panels span the page's whole width, with a fixed gap
-// between them, and the tab's name stands above them without a border.
+// preferences.gjs splits each tab into sections, each with a heading
+// box, and we draw a section as one bordered panel. The heading box
+// has a full border, and every row under it has one without the top
+// edge, so the rows stack into the panel with a single rule between
+// each pair. Inside a row the label comes first in bold, then the
+// hint, then the control. Core orders these differently from one
+// group to the next, and we use flex order to line them up.
 //
-// Some groups hold a list, such as the email addresses and the
-// recently used devices. Others hold a few buttons that each do one
-// thing, such as the password's. In these groups each entry and each
-// button becomes a row, with rules that run across the whole panel.
-// The section's heading already names the group, so the group's label
-// would only repeat it. We keep that label for assistive technology
-// and hide it from view. We move the group's instructions into the
-// section's description. Where they belong to one button, they move
-// into that button's row instead. Core's copy is hidden as well.
+// The panels' side padding grows with the width, between two spacing
+// steps, so that the panels stay roomy on desktop without eating a
+// phone's width.
 //
-// Inside a row the setting's name comes first, then its instructions,
-// then the control, so a reader meets the description before acting
-// on the control. Note that the markup keeps core's order (name,
-// control, instructions) and that assistive technology reads it in
-// that order. Only the layout moves the instructions up.
+// Most of what follows bends core's markup into that model, and is
+// as fragile as that sounds. Core renames classes now and then, and
+// when it does a row falls back to core's look. That seems better
+// than failing in some worse way, and it shows up quickly enough.
 //
-// Core sizes the username and status buttons smaller than its other
-// buttons and fills the buttons that link an account with the accent.
-// We give every button in the panels the full 44px height (WCAG 2.5.5)
-// and draw the linking buttons like the others. The accent stays
-// reserved for the button that saves the page, which closes the page
-// in a separate panel.
-//
-// A panel's content keeps a gap from the panel's sides that shrinks
-// with the page's width, so that at 400% zoom the rows keep enough
-// room for a name next to its button (WCAG 1.4.10).
-//
-// Hides an element from view and keeps it for assistive technology.
+
+// Hide an element from sight but not from assistive technology. We
+// use it for core's group labels where our section heading shows the
+// same words, since a screen reader still wants the label.
 //
 @mixin visually-hidden {
   position: absolute;
@@ -47,8 +34,10 @@
   white-space: nowrap;
 }
 
-// Draws core's bare controls as a panel row, the same as a group: the
-// label, then the hint, then the control.
+// A row in a panel, for the groups whose markup differs from the
+// usual control group (see below). Core's .instructions go, since
+// preferences.gjs copies their text into a hint that is tied to the
+// control.
 //
 @mixin controls-row {
   flex-direction: column;
@@ -85,6 +74,10 @@
     margin-block-start: var(--space-2);
   }
 
+  // A row with a single checkbox puts the box in the panel's inset and
+  // indents the text past it, so that all the text in the panel lines
+  // up.
+  //
   &:has(> label.checkbox-label:only-of-type) {
     padding-inline-start: calc(
       var(--preferences-panel-inset) + 1.25rem + var(--space-2)
@@ -96,6 +89,9 @@
   }
 }
 
+// A tab that preferences.gjs knows. Core seems to cap the form's
+// width, and we let it take the content's width.
+//
 .user-preferences .form-vertical.preferences-panels {
   --preferences-panel-inset: clamp(var(--space-2), 4%, var(--space-5));
   display: flex;
@@ -103,6 +99,8 @@
   inline-size: auto;
   max-inline-size: none;
 
+  // The tab's title and description (see preferences.gjs).
+  //
   > .preferences-title {
     h1 {
       margin: 0;
@@ -116,6 +114,9 @@
     }
   }
 
+  // The profile card on the account tab. It wraps the buttons under
+  // the names when the row gets too narrow for both.
+  //
   > .preferences-profile {
     display: flex;
     flex-wrap: wrap;
@@ -157,10 +158,15 @@
     gap: var(--space-2);
   }
 
+  // The card's change button opens core's avatar dialog, so core's
+  // avatar row goes.
+  //
   > .control-group.pref-avatar {
     display: none;
   }
 
+  // The heading box that opens each panel.
+  //
   .preferences-section {
     margin-block-start: var(--space-8);
     padding: var(--space-4) var(--preferences-panel-inset);
@@ -179,9 +185,7 @@
     }
   }
 
-  // A row reads label, instructions, control, with a narrow gap under
-  // the label and a wider one above the control. A row without a
-  // visible label starts with its control at the row's top.
+  // The usual control group, as a row (see the overview).
   //
   > .control-group,
   > span > .control-group {
@@ -219,19 +223,11 @@
     }
   }
 
-  // On the emails tab core puts every setting in one group, under a
-  // label (Email) that names the tab again. The first group on the
-  // notifications tab holds two settings the same way, and the last
-  // group on the interface tab (Other) holds most of that tab's
-  // settings. Each setting sits in core's controls, where a label (when
-  // the control is not a checkbox) comes before the control. We
-  // lay such a group out as if its controls were the form's rows, so
-  // that our sections can split them (see preferences.gjs) and each one
-  // reads like a row on the other tabs. Core adds a line of
-  // instructions to one of them, which repeats what our hint says, so
-  // we hide it. The rules for a group's children would order these rows
-  // after the button that saves the page and space them apart, so we
-  // undo both.
+  // Groups that hold several rows under one label. We flatten them, so
+  // that each inner row becomes a panel row, and the section headings
+  // that preferences.gjs puts between the rows land in the right
+  // order. The group's label repeats the heading above it, and so it is
+  // only hidden from sight.
   //
   > .control-group:is(.pref-email-settings, .notifications, .other) {
     display: contents;
@@ -253,13 +249,11 @@
     }
   }
 
-  // On the tracking tab core wraps its settings in a few layers of
-  // elements. In the groups for the categories and the tags, core
-  // places the instructions that belong to a row after that row. We lay
-  // the wrappers out the same way, so that each setting's controls
-  // become a row in the form. Our hint copies each row's instructions
-  // into the row (see preferences.gjs), so we hide core's copy, and
-  // each group's label only repeats its section's heading.
+  // The tracking tab. Core nests the settings for topics in wrappers,
+  // and those for categories and tags as well, and we flatten them the
+  // same way. The group labels repeat our section headings, and the
+  // instructions come back as hints. The span and br that core uses
+  // for spacing go.
   //
   > .user-preferences__tracking-topics-wrapper,
   .user-preferences_tracking-topics-controls,
@@ -288,9 +282,9 @@
     @include controls-row;
   }
 
-  // The fields that pick categories and tags are as wide as a wide
-  // field. The link that lists the topics in a row's categories comes
-  // under the field as a full target.
+  // The category and tag pickers get room for a few selections, and
+  // the link that shows the topics in a state gets the 44px target
+  // height (see controls.scss).
   //
   .tracking-controls {
     > .select-kit.multi-select {
@@ -308,15 +302,9 @@
     }
   }
 
-  // On the users tab core puts the tab's name above the groups as a
-  // label, which repeats our title, and the messages group holds a
-  // group for each checkbox. We lay the messages group out as if its
-  // groups were the form's rows. The muted group's controls become a
-  // row in the same way. The rules for a group's children would order
-  // these rows after the button that saves the page and space them
-  // apart, so we undo both. Our section descriptions say what core's
-  // instructions under the ignored and the muted members say, so we
-  // hide core's copy.
+  // The users tab. The tab's label for ignored users repeats our
+  // section heading. The groups for messages and muted users are
+  // flattened into rows.
   //
   > label.control-label:has(~ .control-group.user-ignore) {
     @include visually-hidden;
@@ -339,6 +327,8 @@
     }
   }
 
+  // The ignored users row and the row for message settings.
+  //
   > .control-group.private-messages > .control-group,
   > .control-group.user-ignore {
     display: flex;
@@ -353,10 +343,8 @@
     display: none;
   }
 
-  // The ignored members come as one row, with their list next to the
-  // button that adds a member. With no one ignored the list holds a
-  // line that says so. The row's label only repeats the section's
-  // heading.
+  // The list of ignored users sits next to the button that adds one,
+  // and shows core's empty text in the medium gray.
   //
   .user-ignore > .controls {
     display: block;
@@ -383,9 +371,8 @@
     }
   }
 
-  // Once the user chooses who may send messages, core shows the field
-  // that picks them under the checkbox. It stands apart from the
-  // checkbox by a row's padding, with our label and hint above it.
+  // The picker for the users who may message the user, under the
+  // caption that preferences.gjs adds.
   //
   .user-allow-pm > .tracking-controls {
     display: flex;
@@ -413,15 +400,12 @@
     }
   }
 
-  // Core draws the color mode as a group with a legend, whose dropdown
-  // sits under a second label (Mode). A fieldset draws its legend on
-  // its top border, outside the row's padding. A floated legend leaves
-  // that place and lays out as the group's first item, so the color
-  // mode reads like any other row. Our legend already names the
-  // dropdown, so we hide the second label. A fieldset is at least as
-  // wide as its content by default, and so are the controls around the
-  // dropdown. At 400% zoom that runs past the page (WCAG 1.4.10), so we
-  // let them shrink.
+  // The color scheme is a fieldset, and a fieldset's legend is laid
+  // out on the border and ignores flex order. Floating the legend
+  // turns it into a plain block above the controls, like every other
+  // label. Note that a fieldset also refuses to shrink below its
+  // content's width, which broke the layout at 400% zoom, and so it
+  // and its wrappers get a zero minimum width.
   //
   > .control-group.color-scheme {
     min-inline-size: 0;
@@ -449,13 +433,12 @@
     }
   }
 
-  // The button that shows the tips again follows the controls of the
-  // checkbox that skips the tips, outside any row. We keep room for the
-  // button where the checkbox's row ends and pull the button up into
-  // that room, so that the two read as one row. The button sits outside
-  // the row's border, so its margin counts that border too. The box
-  // then stays next to its label's line, which the row's center no
-  // longer marks.
+  // The button that resets the seen tips belongs to the new user tips
+  // row, but core renders it after the row. So the row keeps room at
+  // its bottom, and the button moves up into that room with a negative
+  // margin, lined up with the text (1px further in, for the row's
+  // border). The row's checkbox stays at the top, next to its label,
+  // since centering it would put it beside the button.
   //
   .controls.pref-new-user-tips:has(+ .pref-reset-seen-user-tips) {
     padding-block-end: calc(var(--space-4) + var(--space-2) + 44px);
@@ -474,10 +457,7 @@
     white-space: nowrap;
   }
 
-  // On the navigation menu tab core puts both checkboxes in one group,
-  // under a legend (Navigation) and a line that names the lists that
-  // they affect. Our section's heading and description say both, so
-  // we hide the two and lay each checkbox's controls out as a row.
+  // The navigation menu tab is one group, which we flatten into rows.
   //
   > .control-group.preferences-navigation-menu-navigation {
     display: contents;
@@ -499,11 +479,9 @@
     }
   }
 
-  // Plugins add their settings to the notifications tab inside an
-  // outlet, which core wraps in a span. We lay the wrappers out the
-  // same way, so that the settings in them become the form's rows. A
-  // plugin's setting that sits in bare controls gets the row's look as
-  // well.
+  // The notifications tab. Plugins render their settings into an
+  // outlet, and we flatten its wrappers so that their rows join the
+  // panel.
   //
   > span:has(> .user-preferences-notifications-outlet),
   .user-preferences-notifications-outlet,
@@ -515,10 +493,7 @@
     @include controls-row;
   }
 
-  // Some groups fill a section alone, so their labels would only repeat
-  // the section's heading. The push notifications group keeps a second
-  // label that core hides from view and that names the setting itself
-  // (Push notifications). We show that one where the first stood.
+  // Groups whose label repeats the heading above them.
   //
   > .control-group:is(
       .upcoming-changes,
@@ -535,14 +510,9 @@
     }
   }
 
-  // Once the custom schedule is on, core lists the days in a table,
-  // with two dropdowns on each row that take the field's full width.
-  // The table then runs past the panel's edge, and at 400% zoom past
-  // the page's (WCAG 1.4.10). We draw each day as a row that wraps: the
-  // day's name in a fixed column, then the hours in narrower dropdowns.
-  // The table stands apart from the checkbox above it by a row's
-  // padding. Core also repeats our hint above the table, so we hide
-  // that line.
+  // The schedule for do not disturb is a table with a row for each
+  // day. A table can't reflow on a narrow screen, so its rows become
+  // wrapping flex rows. Our hint replaces the instruction above it.
   //
   .notification-schedule {
     > .instruction {
@@ -586,8 +556,9 @@
     }
   }
 
-  // Core also leaves an empty wrapper after the push notifications
-  // dropdown, which would add a gap under it.
+  // The live notifications group. Core leaves an empty span in it, and
+  // keeps the label for the dropdown visible only to screen readers.
+  // A visible label helps everyone, so we show it as a row label.
   //
   > .control-group.desktop-notifications > span:not(:has(*)) {
     display: none;
@@ -608,14 +579,16 @@
     line-height: 1.5;
   }
 
-  // The export stands alone, so it opens a separate panel with its
-  // label as the heading.
+  // The data export sits apart from the panels, at the tab's bottom.
   //
   > .pref-data-export {
     margin-block-start: var(--space-8);
     border-block-start: 1px solid var(--content-border-color);
   }
 
+  // Controls wrap, and every button gets the 44px target height. A
+  // long button label wraps inside the button.
+  //
   .controls {
     display: flex;
     flex-wrap: wrap;
@@ -624,10 +597,6 @@
     margin: 0;
   }
 
-  // Core keeps a button's label on one line, and at 400% zoom the
-  // longer labels (Manage Two-Factor Authentication) run past the
-  // page's right edge (WCAG 1.4.10). We let them wrap.
-  //
   .btn {
     min-block-size: 44px;
     max-inline-size: 100%;
@@ -635,20 +604,18 @@
     white-space: normal;
   }
 
-  // The current status reads as the setting's value. So it stands on a
-  // separate line, with the button that edits it under it. When no
-  // status is set, the line says so.
+  // The status and its edit button stack.
   //
   .pref-user-status > .controls {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  // The username is a field that keeps core's editing state (see
-  // preferences.gjs). The buttons that save and cancel a new
-  // name sit under the field and show only once the name has changed.
-  // We hide the line that core shows outside the editing state, since
-  // we add the same line for the field.
+  // The username's editor, which preferences.gjs keeps open. The row
+  // with the save and cancel buttons only shows while the value
+  // differs from the current username. Core's instructions give way to
+  // our hint, and the clearfix pseudo-elements in core's horizontal
+  // form go, since the rows are flex.
   //
   .pref-username {
     > .instructions:not(.preferences-username-hint) {
@@ -670,11 +637,6 @@
         margin: 0;
         padding: 0;
 
-        // Core clears floats in each group with an empty pseudo-element
-        // at the group's start and another at its end. In a flex row
-        // these count as items and the gap after the first one pushes
-        // the field away from the label.
-        //
         &::before,
         &::after {
           content: none;
@@ -699,6 +661,9 @@
     margin: 0;
   }
 
+  // Core's label for this button seems to come in lowercase, while the
+  // other buttons in the tab start with a capital.
+  //
   .username-preference__submit .d-button-label {
     text-transform: capitalize;
   }
@@ -708,6 +673,10 @@
     max-inline-size: 100%;
   }
 
+  // The account and security tabs are lists of rows. The groups there
+  // hold their rows edge to edge, with the rows padded instead (see
+  // below), and the group labels repeat our section headings.
+  //
   > :is(
       .pref-email,
       .pref-associated-accounts,
@@ -728,6 +697,9 @@
     }
   }
 
+  // The email addresses, one per row, with the primary one marked and
+  // the actions dropdown at the row's end.
+  //
   .pref-email {
     > .instructions {
       display: none;
@@ -778,6 +750,11 @@
     }
   }
 
+  // Linked accounts are a table, with a rule between the rows. Core
+  // makes each connect button a primary button, and a column of them
+  // seems too loud for actions that are not the page's main one. They
+  // get the default button's look.
+  //
   .associated-accounts {
     inline-size: 100%;
     margin: 0;
@@ -825,8 +802,9 @@
     }
   }
 
-  // A row that holds a button and the line that we put next to it (see
-  // preferences.gjs).
+  // The rows in the security tab put the title and the description from
+  // preferences.gjs before the buttons. Core's instructions say the
+  // same, and they go.
   //
   > :is(.pref-password, .pref-passkeys, .pref-second-factor) {
     > .instructions {
@@ -844,6 +822,9 @@
     }
   }
 
+  // The text that preferences.gjs puts in such a row. A description
+  // that is empty in the current state takes no room.
+  //
   .preferences-row {
     flex: 1 1 16rem;
     min-inline-size: 0;
@@ -870,6 +851,10 @@
     padding: var(--space-3) var(--preferences-panel-inset);
   }
 
+  // Devices, as a grid with the device and its last use on two lines.
+  // The actions dropdown spans both lines. The icon goes, since the
+  // device's name already says what it is.
+  //
   > .control-group.pref-auth-tokens {
     > .instructions {
       display: none;
@@ -919,31 +904,16 @@
     }
   }
 
-  // A checkbox is a square with the same edge as a field and no
-  // rounding, like every other control in the theme. When checked it
-  // fills with the accent and shows a check in the background's color,
-  // which stands out from the accent in each scheme. Core leaves the
-  // box to the browser, which draws it rounded and filled with grey.
+  // Checkboxes. The browser's box is small, so we draw a 1.25rem box
+  // with a border at the 300 gray (3:1 against the background, see
+  // color.scss) and a check mark that cuts the fill when checked. The
+  // label is the 44px target. Its padding reaches the target height
+  // without moving the text, since the negative margin cancels the
+  // padding in the layout.
   //
-  // The label wraps the checkbox, so the whole label is the target and
-  // a click anywhere on it toggles the box. The label reaches 44px high
-  // (WCAG 2.5.5) through padding and an equal negative margin takes
-  // that space back. The text then lines up with the labels in other
-  // rows and a hint can follow it closely.
-  //
-  // Where a checkbox stands alone in its controls, the box is centered
-  // on the label and the hint under it together, so that it reads as
-  // the control for both lines. The box leaves the label's flow and the
-  // controls keep its width free at their start, so the label and the
-  // hint line up next to it. Where several checkboxes share their
-  // controls, each box is centered on its label's first line instead.
-  // There the box measures the line with the line height that it
-  // inherits, so it takes the label's font.
-  //
-  // Core disables a checkbox until the user checks the one that it
-  // needs. The disabled box fades halfway into the background and its
-  // label takes the dimmed color, so that the user sees why a click
-  // does nothing.
+  // A disabled box gets a fainter border. WCAG makes no demand on
+  // inactive controls, but the fainter border should still show the
+  // box.
   //
   label.checkbox-label {
     --preferences-target-pad: max(0px, calc((44px - 1lh) / 2));
@@ -971,9 +941,6 @@
       appearance: none;
       cursor: pointer;
 
-      // The check is one shape cut from a square, so that its two
-      // strokes meet without a seam.
-      //
       &::before {
         content: "";
         inline-size: 0.875rem;
@@ -1015,6 +982,8 @@
     }
   }
 
+  // A hint under a checkbox takes a line for itself.
+  //
   .controls:has(> label.checkbox-label) {
     row-gap: 0;
 
@@ -1026,6 +995,9 @@
     }
   }
 
+  // The box in a row with a single checkbox is centered on the row
+  // (see the controls-row mixin for its inset).
+  //
   .controls:has(> label.checkbox-label:only-of-type) {
     position: relative;
     padding-inline-start: calc(1.25rem + var(--space-2));
@@ -1039,6 +1011,9 @@
     }
   }
 
+  // Text fields get the target height and a width that fits most
+  // values.
+  //
   .controls input[type="text"] {
     box-sizing: border-box;
     inline-size: 26rem;
@@ -1047,9 +1022,8 @@
     margin: 0;
   }
 
-  // The featured topic fills a section alone, so its label would only
-  // repeat the section's heading and its instructions the section's
-  // description.
+  // The featured topic row. Without a featured topic preferences.gjs
+  // puts a note there, at the normal text size, before the button.
   //
   > .control-group:has(.feature-topic-on-profile-btn) {
     > .control-label {
@@ -1074,10 +1048,9 @@
     }
   }
 
-  // The time zone's picker and the button that sets the current zone
-  // share a line, under the group's label.
+  // The time zone dropdown and the button that sets it from the
+  // browser share a line under the label.
   //
-
   > .control-group.pref-timezone {
     flex-direction: row;
     flex-wrap: wrap;
@@ -1094,10 +1067,8 @@
     }
   }
 
-  // The editor's wrappers grow to fit the toolbar's buttons, which
-  // pushes the editor past the page's right edge at 400% zoom (WCAG
-  // 1.4.10). We let them shrink, so that the toolbar handles the
-  // overflow itself.
+  // The bio editor fits the row, and its toolbar gets a rule under it
+  // to set it apart from the text.
   //
   .bio-composer {
     inline-size: 100%;
@@ -1112,8 +1083,8 @@
     }
   }
 
-  // An upload area is a dashed box that is as wide as a wide field.
-  // Core centers its prompt in it.
+  // The profile background's drop area, dashed so that it reads as a
+  // place to drop a file.
   //
   .file-uploader {
     inline-size: 100%;
@@ -1129,6 +1100,8 @@
     background: none;
   }
 
+  // The save button sits in a bordered bar below the last panel.
+  //
   > .save-button {
     justify-content: flex-end;
     margin-block-start: var(--space-8);
@@ -1137,9 +1110,10 @@
   }
 }
 
-// The forum runs no events, so the calendar tab would only hold its
-// description (see preferences.gjs). Core shows each tab through the
-// selector in the user's navigation, so ours goes through it as well.
+// We have no use for calendar subscriptions, and hide their tab (see
+// also preferences.gjs). Note that in the newer layout for user pages
+// core makes the tabs flex items with a selector three classes deep,
+// and so ours has to outweigh that one as well.
 //
 :is(.nav-pills, .new-user-wrapper .user-navigation .nav-pills)
   > li.user-nav__preferences-calendar-subscriptions {

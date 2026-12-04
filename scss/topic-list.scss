@@ -1,28 +1,12 @@
+// file      : scss/topic-list.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Topic list.
 //
-// The topic title is the link that most readers want from a row, yet
-// it is only as large as its text. We stretch its target over the
-// whole cell that holds the title so that a click anywhere in that
-// cell opens the topic. The other links in the cell (the category
-// badge, the tags, the unread counts) are raised above the stretched
-// area so that they still receive their clicks.
-//
-// On phones core puts the whole row into a single cell and keeps the
-// title in a separate block above the other links. There we stretch
-// the title over the entire row. The reply count and the date of the
-// last post sit on the right with one above the other. They are close
-// enough for their target areas to overlap, so we move the line with
-// the date further down, which puts the two areas next to each other,
-// and give the row more padding to match.
-//
-// Every other link and button in the list, including the column
-// headings that sort it, gets a 44px target area (see target.scss).
-//
-// The lists of messages on a profile put the button that dismisses
-// the new and unread messages above the list. The button acts on the
-// list as a whole, so we move it below the list, after the messages
-// that it dismisses. Core adds a second button below a long list, and
-// there we keep that one alone.
+// As in the category list (see categories.scss), the title link
+// covers its cell with an empty ::after, so a press anywhere next to
+// the title opens the topic. Every other control in the row sits
+// above that layer and gets the 44px target area.
 //
 .topic-list {
   .main-link {
@@ -43,6 +27,9 @@
   }
 }
 
+// On phones the cell holds the whole row, and the ::after covers it.
+// The stats then sit a little lower, away from the title.
+//
 .mobile-view .topic-list .topic-list-item {
   > td {
     position: relative;
@@ -58,6 +45,13 @@
   }
 }
 
+// Core shows a dismiss button above the list and, once the list is
+// long enough, another one below it. Why not keep both? Two buttons
+// with the same label that are a list apart seem more confusing than
+// helpful, and the one above the list makes a keyboard user tab past
+// it before reaching the first topic. So we move the top one below
+// the list and hide it whenever the bottom one is there.
+//
 .paginated-topics-list {
   display: flex;
   flex-direction: column;

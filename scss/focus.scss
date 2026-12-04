@@ -1,38 +1,62 @@
+// file      : scss/focus.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Keyboard focus.
 //
-// Core draws focus in several ways depending on the component (an
-// outline on inputs, a background change on menu rows, a box shadow on
-// some buttons). WCAG 2.2 at level AAA wants an indicator that is at
-// least as large as a 2px outline around the element and changes
-// contrast by at least 3:1 (2.4.13). So we draw the same ring
-// everywhere: a 3px outline in the accent color at a 3px offset, which
-// is also how the IW4x website shows focus. The accent reaches more
-// than 7:1 against the background in both schemes.
+// WCAG 2.2 at level AAA asks for a focus indicator that is at least
+// as large as a 2px outline around the element and that changes
+// contrast by at least 3:1 (2.4.13). Core shows the focus differently
+// from one component to the next. On a button, for example, it only
+// switches to the hover background, which is nowhere near that. Could
+// we fix each component in turn? Probably, until the next core release
+// adds one more. So what we do is draw the same ring on everything, a
+// 3px outline in the accent color, 3px out from the element. That is
+// also how iw4x.io shows the focus, and it seems right for the two
+// sites to agree. The accent stands at 12.9:1 against the background
+// in the dark scheme and at 8:1 in the light one.
 //
-// Core suppresses outlines in a number of component styles, some of
-// them with rather specific selectors, and fighting each of those
-// would be fragile. So we make the ring !important.
+// Many of core's component styles turn the outline off, some with
+// selectors several classes deep. Matching each would break whenever
+// a release adds another, so the ring is !important. The few places
+// where it has to change (inside the composer, say) override it with
+// !important as well.
+//
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html
+//
+
+// Core colors a focused field's border, and the line it draws just
+// inside that border, with --d-input-focused-color. We point it at the
+// accent so that a field focused with the pointer matches the ring.
 //
 :root {
   --d-input-focused-color: var(--tertiary);
 }
 
-// The ring paints with its element, and an element that comes later in
-// the page paints over it. In the header, for example, the user's
-// button covered the menu button's ring on its right while the pointer
-// rested on the user's button. So we also lift the element with the
-// focus above its neighbors. Note that z-index only applies to a
-// positioned element, which most controls in core are.
+// A text field is the odd one out. The browser counts it as
+// :focus-visible however it got the focus, since the user will likely
+// type into it next. So the ring used to show on a field that the user
+// clicked, and on one that a script focused right after a click (the
+// username field does this once its edit button opens it). Now a text
+// field only gets the ring when the keyboard moved the focus there,
+// which focus-source.gjs notes on the root element. Any other field
+// keeps core's look. On most fields that is a line inside the border.
+// The filter in a dropdown shows nothing.
 //
-// A text field counts as :focus-visible whenever it has the focus, so
-// the ring would also show on a field that the user clicked, and on one
-// that a script focused after a click. We keep the ring for a text
-// field that the keyboard moved the focus to (see focus-source.gjs).
-// A field that got the focus otherwise keeps core's look, which is a
-// line inside the border on most fields and nothing on the filter in a
-// dropdown. Note that both conditions sit in :where() so that the rule
-// stays as weak as a bare :focus-visible. Our other rules for the
-// focus then still override it where they change the ring.
+// Note that both conditions sit in :where(), which adds nothing to the
+// selector's weight. Some of our other rules for the focus override
+// the ring with a selector of two classes (see editor.scss), and a
+// heavier selector here would beat them.
+//
+// The ring paints with its element, and a positioned element that
+// comes later in the page paints over it. So the element with the
+// focus also moves up a layer. Note that z-index only does anything
+// for a positioned element, which most of core's controls seem to be.
+//
+// For details see:
+//
+// https://drafts.csswg.org/selectors/#the-focus-visible-pseudo
 //
 :focus-visible:where(
     :not(
@@ -59,15 +83,19 @@
 
 // WCAG at level AAA also wants the element with the focus to stay in
 // full view (2.4.12). The header stays at the window's top edge and
-// can cover a focused element. The open composer stays at the bottom
-// edge and can cover one as well. When the focus moves to an element
-// out of view the browser scrolls it into view, and the scroll padding
-// below keeps it from stopping under the header and under the
-// composer. Core keeps the header's height in --header-offset and the
-// composer's in --composer-height.
+// the open composer at its bottom edge, and each can cover a focused
+// element. When the focus moves to an element outside the view, the
+// browser scrolls that element into view, and this padding keeps it
+// from coming to rest under the header and the composer, whose
+// heights core keeps in --header-offset and --composer-height.
 //
-// Note that the browser does not scroll an element that is already
-// partly in view. We handle that case in focus-in-view.gjs.
+// Note that the browser leaves an element where it is when part of it
+// is already in view, at least in the browsers that we tried. We
+// handle that case in focus-in-view.gjs.
+//
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html
 //
 html {
   scroll-padding-block-start: var(--header-offset);
@@ -77,11 +105,10 @@ html {
   }
 }
 
-// Core slides the links that skip to the page's content in from above
-// the window when they receive the focus and stops them at the window's
-// top edge. Our ring sits outside the link, so its upper side would be
-// out of view. We stop the links far enough down for the whole ring to
-// show.
+// Core keeps the skip links 75px above the window and slides a link
+// down to the window's top edge once it has the focus. Our ring
+// reaches 6px past the link, so at that edge its upper side would be
+// cut off. We stop the link a little lower.
 //
 #skip-links__container a:focus,
 a#user-nav-skip-link:focus,

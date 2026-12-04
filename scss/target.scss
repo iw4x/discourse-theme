@@ -1,18 +1,26 @@
+// file      : scss/target.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Target area.
 //
-// WCAG 2.2 at level AAA wants every pointer target to be at least 44px
-// by 44px (2.5.5). Many of core's targets are links that are only as
-// large as their text (a category badge, a date, a count) and growing
-// them to 44px would spread out the rows that hold them. So we leave
-// the element as it is and enlarge the area that receives the pointer.
-// That area is an empty pseudo-element which is centered on the
-// element and is at least 44px in each direction. Pointer events on it
-// go to the element and the layout stays the same.
+// Some links and badges are small and sit in running text, where they
+// can't grow to 44px without changing the layout (see controls.scss).
+// So we make the area that takes the pointer larger than the element.
+// The mixin adds an empty ::after that is centered on the element and
+// at least $size in each direction. A pointer press on it lands on the
+// element. The min() keeps the area from shrinking a larger element.
 //
-// Note that the areas of neighboring targets can overlap. Where they
-// do, the target that comes later in the document wins, so targets
-// that sit close together need enough space between them for each to
-// keep a full 44px area.
+// Note that the element becomes the positioned parent for the area,
+// so the mixin also sets position: relative. Where a rule positions
+// the element differently, it has to make sure the area still sits
+// around it.
+//
+// What about two small elements next to each other? Their areas
+// overlap once their centers are closer than 44px, and in the overlap
+// the one that comes later in the page takes the press. We try to
+// keep enough space between such neighbors (see profile.scss for a
+// case where we could not and split the overlap instead), though we
+// probably haven't caught every list.
 //
 @mixin target-area($size: 44px) {
   position: relative;

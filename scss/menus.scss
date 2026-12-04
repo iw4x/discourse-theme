@@ -1,34 +1,25 @@
+// file      : scss/menus.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 // Menus.
 //
-// The menu behind the header's hamburger button and the sidebar list
-// their links in rows that core holds to a fixed height below 44px. We
-// let the rows grow from 44px instead (see target.scss).
-//
-// Core also cuts names that do not fit on one line short with an
-// ellipsis. With our larger type that hides a good part of most
-// category names, so we let the names wrap. On desktop the menu sets
-// its links in two columns, which leaves the categories too little
-// room even when they wrap, so we give the categories a single column.
-//
-// The menu with the user's notifications explains in a paragraph where
-// to set them up while there are none, and links to the settings from
-// that text. We underline the link, the same as links in posts (see
-// post.scss), so that it does not depend on color alone (1.4.1).
-//
-// The menu panels and the sidebar scroll their content, so they clip
-// whatever extends past their edges. Their rows also touch, and each
-// row paints over the bottom half of any ring around the row above.
-// Our ring (see focus.scss) sits outside the element, and in these
-// places only its parts that fell between rows remained, if any. The
-// column of tabs in the user's menu lost its ring altogether. So there
-// we draw the ring inside the element, the same as in the composer (see
-// composer.scss).
+// Sidebar rows get the 44px target height (see controls.scss) and
+// grow with their text.
 //
 .sidebar-row {
   height: auto;
   min-block-size: 44px;
 }
 
+// Core cuts a long link name off with an ellipsis. With our larger
+// text, and more so at a high zoom, the ellipsis can hide most words
+// in a name, while WCAG wants text to reflow without losing content
+// (1.4.10). So we let the names wrap.
+//
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
+//
 .sidebar-section-link-wrapper .sidebar-section-link
   .sidebar-section-link-content-text {
   white-space: normal;
@@ -36,17 +27,28 @@
   text-overflow: clip;
 }
 
+// For the same reason the categories in the hamburger menu go from
+// core's two columns to one, where a long name has the panel's width.
+//
 .hamburger-panel .revamped
   .sidebar-section-wrapper[data-section-name="categories"].sidebar-section
   .sidebar-section-content {
   grid-template-columns: 1fr;
 }
 
+// Links in the empty state text are underlined, as in posts (see
+// post.scss).
+//
 .empty-state__body a {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 
+// The menu panels and the sidebar scroll, and a scroll container
+// clips whatever paints outside it. A ring 3px out (see focus.scss)
+// would lose its outer edge on the first and last rows. So inside
+// them the ring moves 3px in, onto the element's edge.
+//
 :is(.menu-panel, .sidebar-wrapper) :focus-visible {
   outline-offset: -3px !important;
 }

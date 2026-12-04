@@ -1,3 +1,6 @@
+// file      : javascripts/discourse/components/post-date.gjs
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 import { on } from "@ember/modifier";
 import PostMetaDataDate from "discourse/components/post/meta-data/date";
 import { relativeAge } from "discourse/lib/formatter";
@@ -6,14 +9,18 @@ import DRelativeDate from "discourse/ui-kit/d-relative-date";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
 
-// Post date link.
+// Post date.
 //
-// Core shows a short date (5h) and names the link with the long form
-// of the same date (5 hours ago). A person who uses speech input says
-// what they see, and a name that does not contain the visible text
-// gives them nothing to say (WCAG 2.5.3). So we start the name with the
-// short date and keep the long form after it for screen readers. The
-// rest is core's component as is.
+// Core shows a post's age in the tiny format ("3d") and gives the
+// link a label in the medium one ("3 days ago"). A screen reader then
+// announces a name that does not contain the text on screen, and a
+// speech user who says "click 3d" finds no such link. WCAG at level
+// A asks that the name contains the visible text (2.5.3). So we start
+// the label with the tiny age and follow it with core's.
+//
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
 //
 export default class PostDate extends PostMetaDataDate {
   get label() {
@@ -23,8 +30,8 @@ export default class PostDate extends PostMetaDataDate {
       return this.srDate;
     }
 
-    // Read the reference that core updates on a timer so that the name
-    // follows the visible date as it ages.
+    // Core seems to bump this tracked reference whenever it refreshes
+    // relative dates. Reading it here makes the label follow along.
     //
     this.a11y.autoUpdatingRelativeDateRef;
 

@@ -1,18 +1,13 @@
-// Categories page.
+// file      : scss/categories.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Category list.
 //
-// Each category's name is the link that readers want, yet it is only
-// as tall as its text. We stretch its target over the whole category
-// the same way as the topic titles in the topic list: over the cell
-// that holds the name and the description on desktop and over the
-// whole card on phones. The links to the new topics and to the topic
-// count are raised above the stretched area and get a 44px target
+// A category's row is one large target. The title link stretches an
+// empty ::after over the whole row cell, so a press anywhere in the
+// cell opens the category. The badges and the topic count lead
+// elsewhere, so they sit above that layer and get the 44px target
 // area (see target.scss).
-//
-// On phones core draws each category as a card with a rule above and
-// below it, another rule above its topic count, and a wide gap to the
-// next card. With the cards stacked that reads as a run of doubled
-// rules. We keep only the rule below each card and close the gap, so
-// a single rule separates one category from the next.
 //
 .category-list {
   td.category {
@@ -31,16 +26,18 @@
   }
 }
 
+// On phones core separates the rows with borders on several elements
+// in each row. We drop those and let even padding separate the rows,
+// which reads calmer at that width. The ::after now has to cover the
+// whole row, so the row becomes its positioned parent in place of the
+// title's wrapper.
+//
 .mobile-view .category-list .category-list-item {
   position: relative;
   margin: 0;
   padding-block: var(--space-3);
   border-block-start: none !important;
 
-  // Core builds each card from a topic list table, so the stretching
-  // in topic-list.scss would hold the name's area to the heading cell
-  // that contains it.
-  //
   .main-link {
     position: static;
   }

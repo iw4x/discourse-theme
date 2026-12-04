@@ -1,46 +1,11 @@
-// Profile.
+// file      : scss/profile.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// User profile.
 //
-// The second row of tabs on a profile is a few pixels short of 44px.
-// It holds the kinds of activity on one page and the preferences'
-// sections on another. A row of tabs that does not fit has arrows at
-// its ends that scroll it sideways, and these are only as wide as
-// their icons. On phones the summary's counts at its top are shorter
-// than 44px as well. We give all of them the minimum size (see
-// controls.scss).
-//
-// Several profile pages list links that are as small as their text.
-// The summary lists topics and replies by their titles and the
-// categories with their topic counts. The activity lists posts by the
-// titles of their topics. The preferences link to adding an email
-// address and to the accounts that the user has connected. These get
-// a 44px target area (see target.scss). Note that the links are
-// inline, and we make them inline blocks for the same reason as the
-// post date (see topic.scss).
-//
-// In the activity the category badge sits right under each title, too
-// close for both areas to be centered on their links. A gap between
-// the two lines would keep the areas apart but would also split the
-// title from the line that describes it. So we keep the lines together
-// and grow the title's area upward and the badge's downward instead,
-// which leaves each 44px tall and the two one above the other. Core
-// also clips the badge's container to cut long category names short,
-// which clips the area as well. The badge cuts its name short by
-// itself, so we let the container show the area.
-//
-// The title and the badge are taller together than the avatar next to
-// them, and core aligns all three with their top edges, so the avatar
-// sat above the text's center. We
-// center the text on the avatar, the same as in a post's header (see
-// topic.scss). Core also pads each entry a few pixels in from the
-// page's edges, which the topic list does not do. On desktop it also
-// indents the excerpt a little past the title. We line the avatar up
-// with the page's edge and the excerpt with the title.
-//
-// When the focus moves to a tab that a row has scrolled out of view,
-// the browser scrolls the row only until the tab shows, which leaves
-// it under the arrow at the row's end. We pad the row's scrolling by
-// the arrow's width, the same as the composer's toolbar (see
-// composer.scss).
+// The profile's tabs and the buttons that scroll them get the 44px
+// target size (see controls.scss). When the tabs scroll, the scroll
+// padding keeps a focused tab from stopping under a scroll button.
 //
 .user-navigation .horizontal-overflow-nav a:not([role]) {
   min-block-size: 44px;
@@ -54,10 +19,18 @@
   scroll-padding-inline: 44px;
 }
 
+// The stats on the summary are links, and on phones they get the
+// target height as well.
+//
 .mobile-view .stats-section .linked-stat a {
   min-block-size: 44px;
 }
 
+// Links in running text get the target area (see target.scss), on the
+// summary and in the activity stream as much as in the preferences.
+// An inline link would take the area's height from its line box, so
+// they become inline blocks.
+//
 :is(
   .top-sub-section li a,
   .top-sub-section a.more,
@@ -70,6 +43,11 @@
   display: inline-block;
 }
 
+// In the activity stream the topic title and the category badge
+// under it are close enough for their areas to overlap. So the title's
+// area only grows upward and the badge's only downward, and they meet
+// where the two elements do.
+//
 .user-stream .stream-topic-title .title a::after {
   inset-block: min(0px, calc(100% - 44px)) 0;
 }
@@ -78,10 +56,17 @@
   inset-block: 0 min(0px, calc(100% - 44px));
 }
 
+// The badge's wrapper clips, which would cut its area off (see
+// badges.scss).
+//
 .user-stream .post-list-item__metadata .category.stream-post-category {
   overflow: visible;
 }
 
+// Posts in the activity stream line up with the page's left edge,
+// with the avatar centered on the header line and the excerpt under
+// the name, past the 48px avatar.
+//
 .post-list .post-list-item {
   padding-inline: 0;
 }

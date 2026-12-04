@@ -1,23 +1,27 @@
+// file      : javascripts/discourse/api-initializers/focus-in-view.gjs
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
 import { apiInitializer } from "discourse/lib/api";
 
 // Focus in view.
 //
-// The browser scrolls the element that receives the focus into view
-// only when the element is out of view entirely. When the header
-// covers part of it, it stays where it is, and the same happens when
-// the open composer covers part of it (see the scroll padding in
-// focus.scss). So when the focus lands on such an element we scroll it
-// to the nearest position where it is in full view. The scroll padding
-// keeps that position from falling under the header and the composer.
+// WCAG at level AAA wants the element with the focus fully in view
+// (2.4.12), and the header and the open composer both stay on screen
+// while the page scrolls under them. For an element outside the view
+// the scroll padding in focus.scss is enough, since the browser scrolls
+// the element in and stops clear of both. An element that is already
+// partly in view, however, stays where it is, at least in the browsers
+// that we tried, and it can then sit half under the header.
 //
-// A script that moves the focus with preventScroll asks for the page
-// to stay where it is (see search-banner-focus.gjs), so we leave the
-// page alone for that focus. The focusin event does not carry the
-// option, so we note it while the call runs, which is when the event
-// fires. A handler can move the focus again during that call, so the
-// note outlasts any such nested call.
+// So when the focus lands on an element that the header covers, and
+// likewise the composer, we scroll it into view ourselves. With the
+// scroll padding in place the nearest position is the one just clear
+// of the bar.
 //
 export default apiInitializer(() => {
+  // An element inside the header (its search, say) can't be covered by
+  // it. A cover with no height is closed.
+  //
   const covered = (element, cover) => {
     if (!cover || cover.contains(element)) {
       return false;
@@ -29,6 +33,16 @@ export default apiInitializer(() => {
     return c.height > 0 && e.bottom > c.top && e.top < c.bottom;
   };
 
+  // Code that calls focus() with preventScroll asks for the page to
+  // stay put (search-banner-focus.gjs relies on this). The focusin
+  // event carries no trace of that option, so we wrap focus() and note
+  // it while the call runs.
+  //
+  // The flag has to survive nesting. A focusin handler can call
+  // focus() on another element (core's dialog holder does this), and
+  // that inner call returning must not clear the outer one's flag.
+  // Hence each call restores what it found.
+  //
   const focus = HTMLElement.prototype.focus;
   let still = false;
 

@@ -1,48 +1,9 @@
-// Profile header and summary.
+// file      : scss/summary.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// User summary.
 //
-// The header puts the user's name next to the avatar but aligns both
-// with their top edges, and since the name's line is shorter than the
-// avatar, the name sat above the avatar's center. We center the two on
-// each other. The icon after the name (a shield for staff, for
-// example) is as tall as the font's em square and sits a little below
-// the baseline, so it reached from under the letters to above them and
-// looked out of line with the name. We size it to the font's cap
-// height and stand it on the baseline, where it lines up like a
-// capital letter.
-//
-// Staff see a bar above the header that counts the user's deleted
-// posts, along with flags and warnings. Core draws the bar in inverted
-// colors, which in the dark scheme makes a white strip that outshines
-// everything else on the page. We draw it in the page's colors with a
-// border instead and underline its links, which then no longer stand
-// apart by color (1.4.1). We also give the links the minimum height
-// (see controls.scss) and square the counts.
-//
-// The summary lists the user's statistics as a run of numbers with
-// labels that wraps wherever the window ends, which leaves them in
-// ragged rows that are hard to scan. We set each statistic in a tile
-// with the number above its label and lay the tiles out in a grid that
-// adds columns as the window allows.
-//
-// Core sets the section headings in capitals, which are harder to read
-// than mixed case, especially for readers with dyslexia. We keep the
-// headings as written and set them a step larger instead. Core also
-// separates the sections by less space than it leaves under each
-// heading, so a heading sat closer to the section above than to its
-// content. We double the space between the sections.
-//
-// The lists of top topics and replies put each entry's date above its
-// title and draw a line down the left side of each entry. We put the
-// title first with the date under it, in the secondary grey, and
-// separate the entries with rules, the same as the topic list.
-//
-// Core floats the sections in pairs, each half as wide as the page,
-// and gives the table of categories and the grid of badges fixed
-// minimum widths. On a narrow window (and at 400% zoom) the table
-// stuck out past the page's right edge, and so did the badges
-// (1.4.10). We lay the sections out in a grid that drops to one
-// column when two do not fit. The category names in the table wrap,
-// and a badge shrinks to the window's width.
+// The card at the top centers the avatar on the name and bio.
 //
 .user-main .details .primary {
   align-items: center;
@@ -52,6 +13,11 @@
   }
 }
 
+// The counters that staff see on a profile, for flags and warnings
+// among others. Core draws them as filled blocks, and we draw a
+// bordered box with text in the primary color. Its links are
+// underlined and 44px high.
+//
 .user-main .staff-counters {
   border: 1px solid var(--content-border-color);
   background: none;
@@ -74,12 +40,18 @@
   }
 }
 
+// The icon next to a name (the moderator's shield, say) sits on the
+// baseline, about as tall as a capital letter.
+//
 .user-profile-names__primary .d-icon {
   block-size: 0.73em;
   inline-size: auto;
   vertical-align: baseline;
 }
 
+// Section headings get a size above the stats and keep their case.
+// Core sets them in capitals, which seem harder to read.
+//
 .user-content .top-section {
   margin-block-end: var(--space-7);
 }
@@ -89,6 +61,10 @@
   text-transform: none;
 }
 
+// Core lays out the stats as a row of inline blocks. We put them in
+// a grid of bordered cells, which reflows down to a single column on
+// a narrow screen, with each value above its label.
+//
 .stats-section ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
@@ -125,6 +101,11 @@
   }
 }
 
+// The top replies and topics, with the sections after them. Core
+// gives each section half the width and wraps them in a clearfix. A
+// grid lays out the same two columns and drops to one when the two
+// no longer fit, so the clearfix's pseudo-elements go.
+//
 .top-section:has(> .top-sub-section) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
@@ -142,6 +123,10 @@
   }
 }
 
+// Each entry starts with the topic's title, followed by the line with
+// its date and likes. Core puts the date first and breaks the line
+// with a <br>, which we hide.
+//
 .top-sub-section ul:has(> li > .topic-info) {
   margin: 0;
   padding: 0;
@@ -168,6 +153,9 @@
   }
 }
 
+// The top categories table spans the section, and a long category
+// name wraps.
+//
 .top-categories-section table {
   inline-size: 100%;
 
@@ -180,6 +168,8 @@
   }
 }
 
+// Badges fill as many columns as fit.
+//
 .badge-group-list {
   grid-template-columns: repeat(auto-fit, minmax(min(18em, 100%), 1fr));
 }

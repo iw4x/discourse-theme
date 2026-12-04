@@ -1,21 +1,24 @@
-// Text and icon colors.
+// file      : scss/color.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Grays.
 //
-// Core derives its greys (--primary-100 to --primary-900 as well as
-// --primary-medium and --primary-high) from the palette and uses
-// several of them for secondary text such as post dates and input
-// hints. With our palettes some of these end up below 7:1 against the
-// background, which is what WCAG 2.2 requires for text at level AAA
-// (1.4.6). So we override the greys that are used for text and icons
-// with values that reach 7:1 in each scheme while keeping them ordered
-// from darker to lighter.
+// Core mixes its grays from the scheme's primary and secondary colors,
+// and the middle ones come out well below the 7:1 that WCAG at level
+// AAA wants for text (1.4.6). So we set the grays ourselves, as
+// light-dark() pairs that follow the color scheme. From 400 up every
+// gray stands at 7.2:1 to 13.4:1 against the background in both
+// schemes, so any of them can carry text. The 300 level is for
+// borders, at 3.5:1 to 3.6:1, where WCAG wants 3:1 for the edges of
+// controls (1.4.11).
 //
-// Note that --primary-300 is used for input borders and other control
-// edges which only need 3:1 (1.4.11). We use the lightest value that
-// still reaches it.
+// Core uses 400 and 500 for text in a few places that seem to expect
+// a lighter gray. We make the two the same, since lighter would fall
+// below 7:1.
 //
-// Note also that light-dark() picks the value according to the scheme
-// that the palette declares (this is also how core's tokens are
-// defined).
+// For details see:
+//
+// https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html
 //
 :root {
   --primary-300: light-dark(#808080, #666666);
@@ -29,19 +32,12 @@
   --primary-high: var(--primary-800);
 }
 
-// Besides the greys above, core derives a set of combined colors, each
-// of which takes a grey from the text color in the light scheme and a
-// grey from the background color in the dark one. Core computes these
-// on the server, so they keep the original greys and stay below 7:1 in
-// at least one scheme. Core also uses --primary-low-mid as a text color
-// in many places, even though its value is a light grey meant for
-// borders. We point all of them at the greys above. The header derives
-// a separate set of greys from the header colors, and we treat those
-// the same way.
-//
-// Note that this makes the borders that use --primary-low-mid darker.
-// They still read as borders, and it seems a fair price for text that
-// reaches 7:1 everywhere.
+// Core also has a number of derived names, which it uses for text in
+// places such as the topic list and the header. Each picks a gray
+// from the same mix, so we point them at our levels above. The danger
+// color gets the same treatment, since core's medium shade of it is
+// too light for text. The dot that marks a sidebar link with new
+// topics takes the accent.
 //
 :root {
   --primary-low-mid: var(--primary-500);
@@ -58,17 +54,21 @@
   --d-sidebar-suffix-color: var(--tertiary);
 }
 
+// Browsers draw placeholder text at reduced opacity, which would undo
+// the contrast of any gray. So the placeholder gets the medium gray
+// at full opacity.
+//
 ::placeholder {
   color: var(--primary-medium);
   opacity: 1;
 }
 
-// Core colors the counts that it marks as hot (the edit count on a post
-// and the view count in the topic list) with three fixed oranges and
-// makes them !important. On our light background the brightest one
-// reaches only 2.4:1. So we replace them, with !important as well, by
-// oranges that reach 7:1 in each scheme and keep their order from the
-// hottest to the coldest.
+// Core colors the view and like counts in the topic list by how hot
+// a topic is, from a brown up to a red, and its shades seem to fall
+// below 7:1 in both schemes. We keep the order, cool to hot, with
+// shades that stand at 7.6:1 to 8.8:1. The rule has to reach the
+// count's icon and label as well, which core colors with separate
+// rules, and hence the !important.
 //
 @each $level, $light, $dark
   in (high, #7c2d12, #fb923c), (med, #704219, #d6a06b),
