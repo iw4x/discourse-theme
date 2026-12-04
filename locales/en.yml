@@ -71,3 +71,4 @@ en:
         bio: "A few words about yourself. Markdown works here."
         location: "Where you are, as broadly as you like."
   device_actions: "Actions for %{device}"
+  email_actions: "Actions for %{email}"

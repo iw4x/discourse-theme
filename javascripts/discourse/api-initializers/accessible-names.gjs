@@ -133,9 +133,10 @@ export default apiInitializer((api) => {
   // categories shows the translation's key where its text belongs. The
   // button that edits the status in the preferences carries such a key
   // as its name. We replace each with the text that it was meant to
-  // have. The menu with the actions for a recently used device is
-  // named "Select a value to filter", which says nothing about the
-  // device (WCAG 2.4.6). We name it after the device instead.
+  // have. The menus with the actions for a recently used device and for
+  // an email address are named "Select a value to filter", which says
+  // nothing about what they act on (WCAG 2.4.6). We name each after its
+  // device and its address instead.
   //
   // We find these by the broken text itself, so once core fixes them
   // the fix here stops applying. Core also renders these attributes
@@ -165,6 +166,17 @@ export default apiInitializer((api) => {
       `.user-preferences summary.select-kit-header[aria-label^="${filter}"]`,
       ["aria-label"],
       dropdown,
+    ],
+    [
+      '.email-dropdown summary[aria-label="Select a value to filter"]',
+      ["aria-label"],
+      (e) =>
+        i18n(themePrefix("email_actions"), {
+          email: e
+            .closest(".row.email")
+            .querySelector(".email-first")
+            .textContent.trim(),
+        }),
     ],
     [
       '.auth-token-dropdown summary[aria-label="Select a value to filter"]',
