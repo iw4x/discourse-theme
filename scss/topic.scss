@@ -48,10 +48,10 @@
 
 // The line is at least as tall as the 48px avatar beside it, with
 // its contents centered on it. Its links get the target area and its
-// buttons the 44px width. That includes the author's name, which is a
-// link to the user's card but only a line of text high. Note that the
-// date usually follows the edits indicator, and a little room keeps
-// their areas apart.
+// buttons the 44px width. The author's name counts among those links.
+// It opens the user's card, yet its box is a single line of text, 23px
+// high. Note that the date usually follows the edits indicator, and a
+// little room keeps their areas apart.
 //
 .topic-meta-data {
   min-block-size: 48px;
@@ -106,36 +106,45 @@
 
 // Private messages.
 //
-// Core draws each post in a message as a bordered box and pulls the box
-// left by its padding, so that the box starts a little way into the
-// avatar's column. The amount is a spacing step, and with our 6px step
-// (see space.scss) the box starts 15px into the avatar's column, where
-// it lines up with nothing. The topic map and the footer buttons below
-// are moved in by other amounts, which gives the page three left
-// edges.
+// Core lays a message out as a column of boxes: one for each post, one
+// for the topic map with its participants, then the footer. It shifts
+// each by an amount from its spacing scale. Our scale's step is 6px
+// (see space.scss), and at that size the amounts stop matching anything
+// else. Measured from
+// the avatar's left edge, the post's box starts 15px to the right. The
+// topic map and the footer start 36px to the right, while the title
+// starts right on that edge.
 //
-// So we put all of them on the avatar's left edge, which the title
-// above already uses. The post's text stays where it was, since the
-// box's padding grows by what the margin takes, and it lines up with
-// the author's name above the box. The topic map gets the same width
-// and the same indent for its contents, so that the two boxes share
-// both edges and their text starts at the same column.
+// What we do instead is give the page one set of edges. The boxes and
+// the footer start where the avatar and the title do, and the two boxes
+// end together. Inside them the text starts at the author's name.
 //
-// Core also starts the box right where the avatar and the name end, so
-// the avatar sits on the box's top border. We leave a spacing step
-// between them.
+// The gaps then follow how closely things belong together. The avatar
+// sits 12px above its post, which is also the gap between neighboring
+// buttons. The boxes are 24px apart, and the footer follows them by
+// 36px. Grouping by distance seems to work best when the space inside a
+// group is clearly smaller than the space between groups, and the even
+// steps keep that easy to see.
 //
-// Note that core only does this from its sm breakpoint up (40rem). On a
-// phone the boxes span the screen, and we leave them alone there.
+// Core changes this layout at its sm breakpoint (40rem). The rules for
+// wider screens come first and those for phones last.
 //
 @media (width >= 40rem) {
   .archetype-private_message {
+    // The box reaches back over the whole avatar column, and its
+    // padding gives the same width back, so the text stays under the
+    // name.
+    //
     .regular.contents {
       margin-block-start: var(--space-2);
       margin-inline-start: calc(-1 * var(--topic-avatar-width));
       padding-inline-start: var(--topic-avatar-width);
     }
 
+    // Core indents the map 36px and makes it 1.3em wider than the post
+    // area. It gets the post box's edges, and its contents start at the
+    // post's text.
+    //
     .topic-map {
       margin-inline-start: 0;
       padding-inline-start: calc(
@@ -147,14 +156,15 @@
       );
     }
 
+    // Core indents the footer by 36px as well.
+    //
     #topic-footer-buttons {
       padding-inline-start: 0;
     }
 
-    // Core leaves more room above the post's text than below the post's
-    // buttons (30px against 18px with our spacing), and the topic map
-    // uses 18px all round. We give the post the same 18px at the top,
-    // so that both boxes are padded alike.
+    // Above the post's text core leaves 30px (a 6px margin and 24px
+    // of padding), against 18px below the post's buttons. The map is
+    // padded 18px all round, and we make the post's top match.
     //
     .topic-body .cooked {
       margin-block-start: 0;
@@ -163,13 +173,16 @@
   }
 }
 
-// The footer buttons sat 100px below the topic map, four times the gap
-// between the post and the map, which cut them off from the posts
-// above them. Most of that was the strip where core shows who is
-// replying, which keeps its padding and its minimum height when nobody
-// is. So we hide the strip whenever it is empty (it comes back with the
-// first person who replies), and the footer then follows the posts by
-// a spacing step above the gap between the boxes (36px).
+// The strip where core lists who is writing a reply stays 49px tall
+// when nobody is, and it took up the larger part of core's 100px gap
+// between the topic map and the footer. We hide it while it has no
+// children, and the strip returns once anyone begins typing a reply.
+// With core's margin below the posts cut to a step, the footer then
+// sits 36px under the map.
+//
+// Note that a phone shows a progress bar for the topic in that space.
+// It ends up 24px under the map and 12px above the footer, so it groups
+// with the footer's buttons.
 //
 .archetype-private_message {
   .topic-above-footer-buttons-outlet.presence:not(:has(*)) {
@@ -180,15 +193,14 @@
     margin-block-end: var(--space-2);
   }
 
-  // Core spaces each row of buttons by a different amount: 6px between
-  // the post's buttons (none at all on a phone), 9px between the footer
-  // buttons (13.5px on a phone) and 12px between the participants. We
-  // use the participants' spacing step for all of them, so that the
-  // distance between two targets reads the same everywhere on the page.
-  // The footer's rows get the same step between them.
+  // Core uses three spacings for its rows of buttons. The participants
+  // are 12px apart. The post's buttons get 6px, with no gap on a phone,
+  // while the footer's get 9px, which grows to 13.5px on a phone. We
+  // settle on the participants' 12px for every row, and the footer's
+  // two rows get it between them as well.
   //
-  // Note that core sets the footer's spacing with selectors that start
-  // with its id, and ours have to start with it as well.
+  // Core sets the footer's gaps with selectors that start at its id,
+  // and a class alone would lose to them.
   //
   .post-controls .actions,
   #topic-footer-buttons,
@@ -198,14 +210,15 @@
   }
 }
 
-// Two more links come in under 44px in a message, and they get the
-// target area as well. The envelope before the title links to the
-// inbox, and each participant's name in the topic map links to the
-// user's card (the chip around it is 45.6px, the link 39px).
+// Two links in a message fall short of 44px. The envelope in front of
+// the title is a 38px link to the inbox, and a participant's name in
+// the topic map is a 39px link inside its 45.6px chip. Both get the
+// target area (see target.scss).
 //
-// Note that the title's link right after the envelope also has a target
-// area (see above), and the two would overlap by a few pixels. So the
-// envelope's area only grows to the left, where nothing else is.
+// The title's link starts a few pixels after the envelope and has a
+// target area too (see the start of this file). Centered, the two areas
+// would overlap by 3px on desktop and 5px on a phone, so the envelope's
+// area grows to the left only, into the empty margin.
 //
 .archetype-private_message {
   #topic-title h1 > a:first-child,
@@ -218,19 +231,20 @@
   }
 }
 
-// On a phone core floats the avatar next to the name and lets the post
-// box start under it, pulled up by a negative margin and padded at the
-// top to make room. The avatar then sits on the box's top border, as it
-// did on desktop. We give the avatar a spacing step under it and clear
-// the float, so that the box starts below that step.
+// Phones. Core floats the avatar beside the name with a negative bottom
+// margin (-1em, so -18px here), which pulls the post's box up under it.
+// The box gets 36px of top padding to make room, and the avatar ends up
+// resting on the box's border, the same flaw as on wider screens. We
+// give the avatar a step of margin and let the box clear the float,
+// which leaves 12px between them. The box's top padding then drops to
+// the 18px that it has elsewhere.
 //
-// The post's text then also starts past the avatar's column, where the
-// author's name does. Core makes that column 48px with a spacing step
-// after it (it does not use --topic-avatar-width there, it seems), and
-// the box's padding matches the two. The topic map's contents get the
-// same indent, as on desktop. That takes 36px from each line on a
-// narrow screen, which seems a fair price for a text that lines up
-// with the name above it.
+// The name starts past a 48px avatar and a 12px gap. We can't use
+// --topic-avatar-width there (it is 45px, and core does not seem to use
+// it on phones), so the 48px is written out. Lining the text up with
+// the name costs each line 36px on a narrow screen. Is it worth it?
+// Probably, since it keeps one column for text at every width, but a
+// very long message on a small phone might argue otherwise.
 //
 @media (width < 40rem) {
   .archetype-private_message {
@@ -238,9 +252,6 @@
       margin-block-end: var(--space-2);
     }
 
-    // The box's top padding was room for the avatar, which no longer
-    // reaches into the box. It gets the same 18px as on desktop.
-    //
     .regular.contents {
       clear: both;
       padding-block-start: var(--space-3);

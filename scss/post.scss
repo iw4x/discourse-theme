@@ -24,15 +24,18 @@
 
 // Attachment links.
 //
-// Core puts a download icon before an attachment's link. The icon
-// is an SVG image with its color written into it, which comes out in
-// core's default blue (#08c) here, a color that is nowhere else in our
-// palette. A color rule can't reach into an image. So we use the same
-// SVG as a mask over a box in the link's color, and the icon then
-// follows the link in both color schemes.
+// Core draws the icon before an attachment's link as an image, an SVG
+// with the accent color baked in when the stylesheet is compiled.
+// Our forum gets it in core's default blue (#08c) instead, which is
+// nowhere in our palette. We are not sure why, though presumably that
+// compile does not see the theme's color schemes. Being an image, the
+// icon ignores color rules. So we show the same SVG through a mask on a
+// box filled with currentColor, and it follows the link's color in both
+// schemes.
 //
-// Note that core only shows the icon from its sm breakpoint up (40rem),
-// and we keep it that way.
+// The path is core's, split over lines to stay within the line width.
+// Below its sm breakpoint (40rem) core draws no icon at all, so the
+// mask rule sits behind the same breakpoint.
 //
 $attachment-icon:
   "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E" +
