@@ -17,15 +17,19 @@
 // inline, and we make them inline blocks for the same reason as the
 // post date (see topic.scss).
 //
-// In the activity the category badge sits right under each title, and
-// we move it down far enough for the two areas to sit one above the
-// other. Core also clips the badge's container to cut long category
-// names short, which clips the area as well. The badge cuts its name
-// short by itself, so we let the container show the area.
+// In the activity the category badge sits right under each title, too
+// close for both areas to be centered on their links. A gap between
+// the two lines would keep the areas apart but would also split the
+// title from the line that describes it. So we keep the lines together
+// and grow the title's area upward and the badge's downward instead,
+// which leaves each 44px tall and the two one above the other. Core
+// also clips the badge's container to cut long category names short,
+// which clips the area as well. The badge cuts its name short by
+// itself, so we let the container show the area.
 //
-// The gap between the title and the badge leaves the two a good deal
-// taller than the avatar next to them, and core aligns all three with
-// their top edges, so the avatar sat above the text's center. We
+// The title and the badge are taller together than the avatar next to
+// them, and core aligns all three with their top edges, so the avatar
+// sat above the text's center. We
 // center the text on the avatar, the same as in a post's header (see
 // topic.scss). Core also pads each entry a few pixels in from the
 // page's edges, which the topic list does not do. On desktop it also
@@ -66,8 +70,12 @@
   display: inline-block;
 }
 
-.post-list-item__metadata {
-  margin-block-start: var(--space-3);
+.user-stream .stream-topic-title .title a::after {
+  inset-block: min(0px, calc(100% - 44px)) 0;
+}
+
+.user-stream .post-list-item__metadata .badge-category__wrapper::after {
+  inset-block: 0 min(0px, calc(100% - 44px));
 }
 
 .user-stream .post-list-item__metadata .category.stream-post-category {
