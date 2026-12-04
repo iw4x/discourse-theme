@@ -747,6 +747,11 @@
   // There the box measures the line with the line height that it
   // inherits, so it takes the label's font.
   //
+  // Core disables a checkbox until the user checks the one that it
+  // needs. The disabled box fades halfway into the background and its
+  // label takes the dimmed color, so that the user sees why a click
+  // does nothing.
+  //
   label.checkbox-label {
     --preferences-target-pad: max(0px, calc((44px - 1lh) / 2));
     display: flex;
@@ -800,6 +805,20 @@
           visibility: visible;
         }
       }
+
+      &:disabled {
+        border-color: color-mix(
+          in srgb,
+          var(--primary-300) 50%,
+          var(--secondary)
+        );
+        cursor: not-allowed;
+      }
+    }
+
+    &:has(input[type="checkbox"]:disabled) {
+      color: var(--primary-medium);
+      cursor: not-allowed;
     }
   }
 
