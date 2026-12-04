@@ -48,8 +48,10 @@
 
 // The line is at least as tall as the 48px avatar beside it, with
 // its contents centered on it. Its links get the target area and its
-// buttons the 44px width. Note that the date usually follows the
-// edits indicator, and a little room keeps their areas apart.
+// buttons the 44px width. That includes the author's name, which is a
+// link to the user's card but only a line of text high. Note that the
+// date usually follows the edits indicator, and a little room keeps
+// their areas apart.
 //
 .topic-meta-data {
   min-block-size: 48px;
@@ -62,6 +64,10 @@
   .post-info a {
     @include target-area;
     display: inline-block;
+  }
+
+  .names a {
+    @include target-area;
   }
 
   .post-info .btn {
@@ -189,6 +195,26 @@
   #topic-footer-buttons .topic-footer-main-buttons,
   #topic-footer-buttons .topic-footer-main-buttons__actions {
     gap: var(--space-2);
+  }
+}
+
+// Two more links come in under 44px in a message, and they get the
+// target area as well. The envelope before the title links to the
+// inbox, and each participant's name in the topic map links to the
+// user's card (the chip around it is 45.6px, the link 39px).
+//
+// Note that the title's link right after the envelope also has a target
+// area (see above), and the two would overlap by a few pixels. So the
+// envelope's area only grows to the left, where nothing else is.
+//
+.archetype-private_message {
+  #topic-title h1 > a:first-child,
+  .topic-map .user a.user-link {
+    @include target-area;
+  }
+
+  #topic-title h1 > a:first-child::after {
+    inset-inline: min(0px, calc(100% - 44px)) 0;
   }
 }
 
