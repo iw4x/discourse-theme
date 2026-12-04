@@ -103,6 +103,28 @@ export default apiInitializer((api) => {
     }
   };
 
+  // The dropdowns in the preferences are named "Filter by:" followed by
+  // the current value, which leaves out the label that they show next
+  // to them (WCAG 2.5.3). We name each with its label and its value.
+  // Core ties no label to the dropdown, so we take the label in the
+  // dropdown's controls. Where there is none, we take the group's
+  // label.
+  //
+  const filter = i18n("select_kit.filter_by", { name: "" });
+
+  const dropdown = (e) => {
+    const label =
+      e.closest(".controls")?.querySelector(":scope > label") ??
+      e.closest(".control-group")?.querySelector(":scope > .control-label");
+
+    return [
+      label?.textContent.trim(),
+      e.getAttribute("aria-label").slice(filter.length),
+    ]
+      .filter(Boolean)
+      .join(", ");
+  };
+
   // A few names that core does set come out broken because a value
   // that the translation needs is missing. The button that switches
   // between the light and the dark scheme reads "Color mode, currently
@@ -138,6 +160,11 @@ export default apiInitializer((api) => {
       '.pref-user-status [aria-label="[en.user_status.edit_status]"]',
       ["aria-label"],
       () => i18n(themePrefix("edit_status")),
+    ],
+    [
+      `.user-preferences summary.select-kit-header[aria-label^="${filter}"]`,
+      ["aria-label"],
+      dropdown,
     ],
     [
       '.auth-token-dropdown summary[aria-label="Select a value to filter"]',
