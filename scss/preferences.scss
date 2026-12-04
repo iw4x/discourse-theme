@@ -1,0 +1,233 @@
+// Account preferences.
+//
+// The account tab is split into sections, each opened by a heading
+// that we insert (see preferences-account.gjs). We draw a section as a
+// panel. The heading and each of core's groups that follow it become
+// the panel's rows and a rule separates the rows. The panels span the
+// page's whole width, with a fixed gap between them.
+//
+// Inside a row the setting's name comes first, then its instructions,
+// then the control, so a reader meets the description before acting
+// on the control. Note that the markup keeps core's order (name,
+// control, instructions) and that assistive technology reads it in
+// that order. Only the layout moves the instructions up.
+//
+// Core sizes the username and status buttons smaller than its other
+// buttons and fills the buttons that link an account with the accent.
+// We give every button in the panels the full 44px height (WCAG 2.5.5)
+// and draw the linking buttons like the others. The accent stays
+// reserved for the button that saves the page, which we keep at the
+// window's bottom edge while the page scrolls.
+//
+// A panel's content keeps a gap from the panel's sides that shrinks
+// with the page's width, so that at 400% zoom the rows keep enough
+// room for a name next to its button (WCAG 1.4.10).
+//
+.user-preferences .form-vertical:has(> .pref-username) {
+  --preferences-panel-inset: clamp(var(--space-2), 4%, var(--space-5));
+  display: flex;
+  flex-direction: column;
+  inline-size: auto;
+  max-inline-size: none;
+
+  > .preferences-section {
+    margin-block-start: var(--space-8);
+    padding: var(--space-4) var(--preferences-panel-inset);
+    border: 1px solid var(--content-border-color);
+
+    &:first-of-type {
+      margin-block-start: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--font-up-2);
+      line-height: var(--line-height-medium);
+    }
+
+    p {
+      margin: var(--space-1) 0 0;
+      max-inline-size: 60ch;
+      color: var(--primary-medium);
+    }
+  }
+
+  > .control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-4) var(--preferences-panel-inset);
+    border: 1px solid var(--content-border-color);
+    border-block-start: none;
+
+    > .control-label {
+      order: 1;
+      margin: 0;
+      font-size: var(--font-0);
+      font-weight: bold;
+    }
+
+    > .instructions {
+      order: 2;
+      margin: 0;
+      max-inline-size: 60ch;
+      color: var(--primary-medium);
+      font-size: var(--font-down-1);
+    }
+
+    > :not(.control-label, .instructions) {
+      order: 3;
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  // The export stands alone, so it opens a separate panel with its
+  // label as the heading.
+  //
+  > .pref-data-export {
+    margin-block-start: var(--space-8);
+    border-block-start: 1px solid var(--content-border-color);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .btn {
+    min-block-size: 44px;
+    margin: 0;
+  }
+
+  .select-kit.combo-box {
+    inline-size: 26rem;
+    max-inline-size: 100%;
+  }
+
+  .username-preference__current-username {
+    display: inline-flex;
+    align-items: center;
+    flex: 1 1 14rem;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    max-inline-size: 26rem;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--content-border-color);
+  }
+
+  .pref-avatar img.avatar {
+    inline-size: 96px;
+    block-size: 96px;
+  }
+
+  .pref-email {
+    .emails {
+      margin: 0;
+    }
+
+    .row.email {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0;
+      border: none;
+    }
+
+    .email-first {
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .primary {
+      padding-inline: var(--space-1);
+      border: 1px solid var(--primary-medium);
+      font-size: var(--font-down-1);
+    }
+
+    .email-dropdown {
+      margin-inline-start: auto;
+    }
+
+    .controls a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+    }
+  }
+
+  // The section's heading already names the linked accounts, so the
+  // group's label would only repeat it. We keep the label for assistive
+  // technology and hide it from view.
+  //
+  .pref-associated-accounts > .control-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .associated-accounts {
+    inline-size: 100%;
+    margin: calc(-1 * var(--space-2)) 0;
+    border: none;
+    border-collapse: collapse;
+
+    tr,
+    td {
+      border: none;
+    }
+
+    tr + tr td {
+      border-block-start: 1px solid var(--content-border-color);
+    }
+
+    td {
+      padding-block: var(--space-2);
+      vertical-align: middle;
+    }
+
+    .associated-account__icon {
+      inline-size: 1%;
+      padding-inline-end: var(--space-2);
+    }
+
+    .associated-account__actions {
+      text-align: end;
+    }
+
+    .btn-primary {
+      border: var(--d-button-default-border);
+      background: var(--d-button-default-bg-color);
+      color: var(--d-button-default-text-color);
+
+      .d-icon {
+        color: var(--d-button-default-icon-color);
+      }
+
+      &:hover {
+        border: var(--d-button-default-border--hover);
+        background: var(--d-button-default-bg-color--hover);
+        color: var(--d-button-default-text-color--hover);
+      }
+    }
+  }
+
+  > .save-button {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    justify-content: flex-end;
+    margin-block-start: var(--space-8);
+    padding: var(--space-3) var(--preferences-panel-inset);
+    border: 1px solid var(--content-border-color);
+    background: var(--secondary);
+  }
+}

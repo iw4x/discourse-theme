@@ -10,4 +10,18 @@ en:
   more_options: "More options"
   scroll_left: "Scroll left"
   scroll_right: "Scroll right"
+  change_username: "Change username"
   edit_status: "Edit status"
+  preferences_account:
+    identity:
+      title: "Identity"
+      description: "How other members see you."
+    sign_in:
+      title: "Sign-in"
+      description: "The addresses you sign in with and receive mail at."
+    linked_accounts:
+      title: "Linked accounts"
+      description: "Sign in with one of these instead of your password."
+    shown_with_name:
+      title: "Shown with your name"
+      description: "Your title, status and group appear next to your name."
