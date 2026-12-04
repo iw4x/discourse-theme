@@ -55,10 +55,55 @@ export default apiInitializer((api) => {
     }
   };
 
-  new MutationObserver(() => name(document.body)).observe(document.body, {
+  // A few names that core does set come out broken because a value
+  // that the translation needs is missing. The button that switches
+  // between the light and the dark scheme reads "Color mode, currently
+  // [missing %{mode} value]" until the user picks a mode, which leaves
+  // the default (auto) out. The button with the options for the sidebar
+  // categories shows the translation's key where its text belongs. We
+  // replace each with the text that it was meant to have.
+  //
+  // We find these by the broken text itself, so once core fixes them
+  // the fix here stops applying. Core also renders these attributes
+  // again whenever their values change, which is why we watch the
+  // attributes as well.
+  //
+  const broken = [
+    [
+      '.interface-color-selector[aria-label*="[missing"]',
+      ["aria-label"],
+      () =>
+        i18n("sidebar.footer.interface_color_selector.aria_label", {
+          mode: i18n("sidebar.footer.interface_color_selector.auto"),
+        }),
+    ],
+    [
+      '[title="[en.sidebar.sections.more_options.title]"]',
+      ["title", "aria-label"],
+      () => i18n(themePrefix("more_options")),
+    ],
+  ];
+
+  const repair = (root) => {
+    for (const [selector, attributes, label] of broken) {
+      for (const e of root.querySelectorAll(selector)) {
+        for (const a of attributes) {
+          e.setAttribute(a, label());
+        }
+      }
+    }
+  };
+
+  new MutationObserver(() => {
+    name(document.body);
+    repair(document.body);
+  }).observe(document.body, {
     childList: true,
     subtree: true,
+    attributes: true,
+    attributeFilter: ["aria-label", "title"],
   });
 
   name(document.body);
+  repair(document.body);
 });
