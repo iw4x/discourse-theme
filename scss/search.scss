@@ -1,0 +1,29 @@
+// Search page.
+//
+// The tabs above the results pick what to search for, and they are a
+// few pixels short of 44px. We give them the minimum height (see
+// controls.scss). The title of each result and the button that clears
+// the search field get a 44px target area (see target.scss). Core
+// positions that button over the field, so it keeps its absolute
+// position.
+//
+// Under each result's title sits its category's badge, close
+// enough for the two areas to overlap. We move the badge down far
+// enough for them to sit one above the other.
+//
+.nav-pills > li .search-types__type {
+  min-block-size: 44px;
+}
+
+.fps-result .search-link {
+  @include target-area;
+}
+
+.fps-result .search-category {
+  margin-block-start: var(--space-3);
+}
+
+.search-bar .clear-search {
+  @include target-area;
+  position: absolute;
+}
