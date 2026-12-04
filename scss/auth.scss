@@ -1,0 +1,401 @@
+// Sign-in and sign-up pages.
+//
+// Core lays out both pages with labels that float inside the fields,
+// puts the provider buttons (GitHub, Discord) beside the form on
+// desktop and above it on phones, and keeps the site header above it
+// all. We rebuild both pages into a single card that reads from top to
+// bottom. The heading comes first and the form with its button follows
+// it. Below the form a separator leads to the provider buttons, and
+// the link to the other page closes the card. On wide windows the
+// provider buttons move into a second column next to the form, with
+// the separator running down between the two.
+//
+// Core nests these parts in wrappers that differ between the two pages
+// and between desktop and phones. It seems cleaner to flatten the
+// wrappers with display: contents and place the parts ourselves (with
+// flex order in one column and with grid areas in two) than to restyle
+// each wrapper in turn.
+//
+// The theme sets the sizes and colors everywhere else, and we keep
+// them. The fields and buttons are at least 44px tall (see
+// controls.scss), and so are the links in the form. Secondary text uses
+// the greys that reach 7:1 (see color.scss). Links in text are
+// underlined since their color alone does not set them apart from the
+// text around them (1.4.1).
+//
+
+// The narrowest window that still fits both columns at their full
+// width.
+//
+$auth-two-column-min: 54rem;
+
+.login-page,
+.signup-page {
+  --auth-content-width: 24rem;
+  --auth-providers-width: 17rem;
+  --auth-padding: var(--space-6);
+  --auth-rule: 1px solid var(--content-border-color);
+
+  // Both pages are there to get the user through a single form, and
+  // everything in the header leads away from it (its sign-in button
+  // even leads back to the page itself). So we drop the header, which
+  // also leaves the form as the first thing on the page.
+  //
+  .d-header-wrap {
+    display: none;
+  }
+
+  // We center the card in the window at its content's height. Note
+  // that core gives the form a minimum height that it computes from the
+  // header's (--header-offset), which would stretch the card to nearly
+  // the full window. So we drop that minimum, let the outlet's wrapper
+  // fill the window, and center the card in its grid row. On phones
+  // core also pads the page at the bottom, which would make it scroll.
+  //
+  #main {
+    padding-block-end: 0;
+  }
+
+  #main-outlet-wrapper {
+    min-block-size: 100dvh;
+    margin-block: 0;
+  }
+
+  #main-outlet {
+    align-self: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(var(--auth-content-width) + var(--auth-padding) * 2);
+    padding: 0;
+
+    .login-fullpage,
+    .signup-fullpage {
+      min-block-size: 0;
+    }
+
+    .login-body,
+    .signup-body {
+      flex-flow: row wrap;
+      justify-content: center;
+      gap: var(--space-6) var(--space-1);
+      max-inline-size: none;
+      padding: var(--auth-padding);
+    }
+
+    .login-left-side,
+    .login-right-side,
+    .login-body > div:not([class]),
+    .signup-body > div:not([class]),
+    .login-page-cta,
+    .login-page-cta__buttons,
+    .signup-page-cta,
+    .signup-page-cta__buttons,
+    :has(> .auth-separator) {
+      display: contents;
+    }
+
+    // Core draws two separators (the second on phones only) and, on
+    // the sign-up page, a progress bar of three dots without labels. We
+    // draw a single separator for both pages instead (see auth.gjs),
+    // and the heading already says which page this is.
+    //
+    .login-right-side::before,
+    .login-or-separator,
+    .signup-progress-bar {
+      display: none;
+    }
+
+    .login-welcome-header,
+    #login-form,
+    .login-page-cta__login,
+    .signup-page-cta__signup,
+    .signup-page-cta__disclaimer,
+    .auth-separator,
+    #login-buttons {
+      flex: 1 0 100%;
+      box-sizing: border-box;
+      min-inline-size: 0;
+      margin: 0;
+    }
+
+    .login-welcome-header,
+    #login-form,
+    .signup-page-cta__disclaimer,
+    .auth-separator,
+    #login-buttons {
+      padding: 0;
+    }
+
+    // Core puts the provider buttons after the link to the other page
+    // on the sign-up page, and before the form on phones. In one column
+    // we move them, and the separator above them, after the form's
+    // button.
+    //
+    .signup-page-cta__disclaimer {
+      order: 1;
+    }
+
+    .auth-separator {
+      order: 2;
+    }
+
+    #login-buttons {
+      order: 3;
+    }
+
+    .login-page-cta__no-account-yet,
+    #new-account-link,
+    .signup-page-cta__existing-account,
+    .signup-page-cta__login {
+      order: 4;
+      flex: 0 0 auto;
+    }
+
+    .login-welcome-header {
+      display: block;
+
+      .login-title {
+        font-size: var(--font-up-4);
+      }
+    }
+
+    #login-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+
+      #credentials {
+        display: contents;
+      }
+
+      .input-group {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: var(--space-1) var(--space-2);
+        margin: 0;
+        padding: 0;
+
+        > * {
+          grid-column: 1 / -1;
+        }
+
+        // Labels go above their fields where core floats them
+        // inside. A floating label shrinks into the border as soon as
+        // the user types and is hard to read there, while a label above
+        // the field stays put. The password links share the label's
+        // row, and the button that shows the password shares the
+        // field's.
+        //
+        input {
+          grid-row: 2;
+          box-sizing: border-box;
+          inline-size: 100%;
+          margin: 0;
+        }
+
+        label.alt-placeholder {
+          position: static;
+          grid-row: 1;
+          grid-column: 1;
+          max-inline-size: none;
+          padding: 0;
+          background: none;
+          color: var(--primary);
+          font-size: var(--font-0);
+          font-weight: bold;
+          pointer-events: auto;
+          transform: none;
+        }
+
+        .login__password-links {
+          grid-row: 1;
+          grid-column: 2;
+        }
+
+        .toggle-password-mask {
+          position: static;
+          grid-row: 2;
+          grid-column: 2;
+        }
+
+        // Core keeps the link that emails a sign-in link invisible
+        // until there is a name in the field, yet still reserves its
+        // space, which leaves a gap under the field. We take it out of
+        // the layout until it shows.
+        //
+        #email-login-link.no-login-filled {
+          display: none;
+        }
+
+        .more-info {
+          color: var(--primary-high);
+        }
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 44px;
+      }
+    }
+
+    .login-page-cta__login,
+    .signup-page-cta__signup {
+      inline-size: 100%;
+    }
+
+    .signup-page-cta__disclaimer {
+      color: var(--primary-high);
+      text-align: center;
+    }
+
+    .auth-separator {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      color: var(--primary-high);
+
+      &::before,
+      &::after {
+        content: "";
+        flex: 1;
+        border-block-start: var(--auth-rule);
+      }
+    }
+
+    // Without any provider buttons the form needs no separator.
+    //
+    :is(.login-body, .signup-body):not(:has(#login-buttons .btn))
+      .auth-separator {
+      display: none;
+    }
+
+    #login-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      block-size: auto;
+
+      .btn {
+        flex: none;
+        inline-size: 100%;
+        margin: 0;
+        font-size: var(--font-0);
+      }
+
+      // Core cuts long labels short with an ellipsis, which hides them
+      // once the user increases the text spacing (1.4.12). We let them
+      // wrap.
+      //
+      .btn-social-title,
+      .d-button-label {
+        white-space: normal;
+      }
+    }
+
+    .login-page-cta__no-account-yet,
+    .signup-page-cta__existing-account {
+      display: inline;
+      inline-size: auto;
+      margin: 0;
+      padding: 0;
+      color: var(--primary-high);
+      font-size: var(--font-0);
+
+      &::before {
+        display: none;
+      }
+    }
+
+    #login-form a,
+    .signup-page-cta__disclaimer a,
+    #new-account-link .d-button-label,
+    .signup-page-cta__login .d-button-label {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    #new-account-link,
+    .signup-page-cta__login {
+      inline-size: auto;
+      padding-inline: var(--space-1);
+      color: var(--tertiary);
+      font-size: var(--font-0);
+    }
+
+    // On wide windows the provider buttons go into a second column and
+    // the separator runs down between the two. The card is then as wide
+    // as its columns.
+    //
+    @media (width >= $auth-two-column-min) {
+      --auth-padding: var(--space-10);
+
+      inline-size: fit-content;
+      max-inline-size: 100%;
+
+      .login-body,
+      .signup-body {
+        display: grid;
+        grid-template-columns:
+          var(--auth-content-width) auto
+          minmax(var(--auth-providers-width), max-content);
+        gap: var(--space-6) var(--space-8);
+      }
+
+      .login-body {
+        grid-template-areas:
+          "header separator providers"
+          "form separator providers"
+          "actions separator providers";
+      }
+
+      .signup-body {
+        grid-template-areas:
+          "header separator providers"
+          "form separator providers"
+          "disclaimer separator providers"
+          "actions separator providers";
+      }
+
+      .login-welcome-header {
+        grid-area: header;
+      }
+
+      #login-form {
+        grid-area: form;
+      }
+
+      .signup-page-cta__disclaimer {
+        grid-area: disclaimer;
+        text-align: start;
+      }
+
+      .auth-separator {
+        grid-area: separator;
+        flex-direction: column;
+
+        &::before,
+        &::after {
+          border-block-start: none;
+          border-inline-start: var(--auth-rule);
+        }
+      }
+
+      #login-buttons {
+        grid-area: providers;
+        align-self: center;
+      }
+
+      .login-page-cta__buttons,
+      .signup-page-cta__buttons {
+        grid-area: actions;
+        display: flex;
+        flex-flow: row wrap;
+        justify-content: center;
+        align-items: center;
+        gap: var(--space-4) var(--space-1);
+      }
+    }
+  }
+}
