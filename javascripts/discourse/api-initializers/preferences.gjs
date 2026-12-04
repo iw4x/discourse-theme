@@ -135,6 +135,11 @@ export default apiInitializer((api) => {
         { described: false },
       ],
     ],
+    users: [
+      ["ignored", [".control-group.user-ignore"]],
+      ["muted", [".control-group.user-mute"]],
+      ["messages", [".control-group.private-messages"], { described: false }],
+    ],
     notifications: [
       [
         "activity",
@@ -230,10 +235,11 @@ export default apiInitializer((api) => {
   // after, the control that it describes and the key that names it. A
   // hint that serves several rows works its key out from the row. The
   // text is ours by default, and a hint whose text quotes a value from
-  // the site's settings names that value too. On the tracking tab core
-  // has the line but puts it after the row, where it cannot sit between
-  // the label and the control, so there the hint copies core's line and
-  // core's copy is hidden (see preferences.scss).
+  // the site's settings names that value too. On the tracking tab and
+  // on the users tab core has the line for some rows but puts it after
+  // the row, where it cannot sit between the label and the control. For
+  // those rows the hint copies core's line and core's copy is hidden
+  // (see preferences.scss).
   //
   const settings = () => api.container.lookup("service:site-settings");
 
@@ -268,6 +274,24 @@ export default apiInitializer((api) => {
       (anchor) =>
         anchor.parentElement.className.match(/tracking-controls__(\S+)/)?.[1],
       instructions,
+    ],
+    [
+      ".user-allow-pm > .tracking-controls > label",
+      "summary",
+      "allowed",
+      instructions,
+    ],
+  ];
+
+  // Core shows the field that picks the members who may message the
+  // user without a label. We give the field one, in the place where a
+  // row's label stands. The field takes its name from it as well (see
+  // accessible-names.gjs).
+  //
+  const captions = [
+    [
+      ".user-allow-pm > .tracking-controls",
+      () => i18n("user.allowed_pm_users"),
     ],
   ];
 
@@ -540,6 +564,19 @@ export default apiInitializer((api) => {
 
         set(text.firstChild, "textContent", rowTitle(form));
         set(text.lastChild, "textContent", rowDescription(form));
+      }
+    }
+
+    for (const [selector, text] of captions) {
+      for (const controls of form.querySelectorAll(selector)) {
+        let caption = controls.querySelector(":scope > .preferences-caption");
+
+        if (!caption) {
+          caption = element(tab, "label", "preferences-caption");
+          controls.prepend(caption);
+        }
+
+        set(caption, "textContent", text());
       }
     }
 

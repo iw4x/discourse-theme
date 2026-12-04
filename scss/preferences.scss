@@ -306,6 +306,111 @@
     }
   }
 
+  // On the users tab core puts the tab's name above the groups as a
+  // label, which repeats our title, and the messages group holds a
+  // group for each checkbox. We lay the messages group out as if its
+  // groups were the form's rows. The muted group's controls become a
+  // row in the same way. The rules for a group's children would order
+  // these rows after the button that saves the page and space them
+  // apart, so we undo both. Our section descriptions say what core's
+  // instructions under the ignored and the muted members say, so we
+  // hide core's copy.
+  //
+  > label.control-label:has(~ .control-group.user-ignore) {
+    @include visually-hidden;
+  }
+
+  > .control-group:is(.private-messages, .user-mute) {
+    display: contents;
+
+    > .control-label {
+      @include visually-hidden;
+    }
+
+    > :is(.control-group, .controls) {
+      order: 0;
+      margin: 0;
+    }
+
+    > .controls {
+      @include controls-row;
+    }
+  }
+
+  > .control-group.private-messages > .control-group,
+  > .control-group.user-ignore {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4) var(--preferences-panel-inset);
+    border: 1px solid var(--content-border-color);
+    border-block-start: none;
+  }
+
+  :is(.user-ignore, .user-mute, .user-allow-pm)
+    .instructions:not(.preferences-hint) {
+    display: none;
+  }
+
+  // The ignored members come as one row, with their list next to the
+  // button that adds a member. With no one ignored the list holds a
+  // line that says so. The row's label only repeats the section's
+  // heading.
+  //
+  .user-ignore > .controls {
+    display: block;
+    margin: 0;
+
+    > label {
+      @include visually-hidden;
+    }
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .ignored-list {
+      flex: 1 1 16rem;
+      min-inline-size: 0;
+    }
+
+    .ignored-list:not(:has(*)) {
+      color: var(--primary-medium);
+    }
+  }
+
+  // Once the user chooses who may send messages, core shows the field
+  // that picks them under the checkbox. It stands apart from the
+  // checkbox by a row's padding, with our label and hint above it.
+  //
+  .user-allow-pm > .tracking-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-block-start: var(--space-4);
+
+    > .preferences-caption {
+      margin: 0;
+      font-size: var(--font-0);
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    > .preferences-hint {
+      margin: 0.125rem 0 0;
+      max-inline-size: 60ch;
+      color: var(--primary-medium);
+      font-size: var(--font-down-1);
+    }
+
+    > .select-kit {
+      margin-block-start: var(--space-2);
+    }
+  }
+
   // Plugins add their settings to the notifications tab inside an
   // outlet, which core wraps in a span. We lay the wrappers out the
   // same way, so that the settings in them become the form's rows. A

@@ -92,6 +92,17 @@ en:
         title: "Categories"
       tags:
         title: "Tags"
+    users:
+      title: "Users"
+      description: "Members whose posts and messages you would rather not see."
+      ignored:
+        title: "Ignored"
+        description: "Hides their posts, messages and notifications, chat included."
+      muted:
+        title: "Muted"
+        description: "Stops their notifications and messages, chat included. Their posts stay visible."
+      messages:
+        title: "Messages"
     notifications:
       title: "Notifications"
       description: "What the forum tells you about and how it reaches you."
