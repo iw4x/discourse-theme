@@ -169,6 +169,15 @@
     margin: 0;
   }
 
+  // The current status reads as the setting's value, much like the
+  // username above it. So we put it on a separate line and the button
+  // that edits it under it. When no status is set, the line says so.
+  //
+  .pref-user-status .controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .select-kit.combo-box {
     inline-size: 26rem;
     max-inline-size: 100%;
