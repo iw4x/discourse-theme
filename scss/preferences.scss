@@ -36,6 +36,17 @@
 // with the page's width, so that at 400% zoom the rows keep enough
 // room for a name next to its button (WCAG 1.4.10).
 //
+// Hides an element from view and keeps it for assistive technology.
+//
+@mixin visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .user-preferences .form-vertical.preferences-panels {
   --preferences-panel-inset: clamp(var(--space-2), 4%, var(--space-5));
   display: flex;
@@ -265,12 +276,7 @@
     }
 
     > .control-label {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+      @include visually-hidden;
     }
   }
 
@@ -463,6 +469,89 @@
       min-block-size: 44px;
       margin: var(--space-1) var(--preferences-panel-inset) var(--space-2);
     }
+  }
+
+  // A checkbox grows to 1.25 times the text's size and its row to 44px.
+  // The label wraps the checkbox, so the whole row is the target and a
+  // click anywhere on it toggles the box (WCAG 2.5.5). When the label
+  // wraps to more lines the box stays next to the first.
+  //
+  label.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-block-size: 44px;
+    margin: 0;
+    cursor: pointer;
+
+    input[type="checkbox"] {
+      flex: none;
+      inline-size: 1.25em;
+      block-size: 1.25em;
+      margin: calc((1lh - 1.25em) / 2) 0 0;
+      accent-color: var(--tertiary);
+    }
+  }
+
+  .controls input[type="text"] {
+    box-sizing: border-box;
+    inline-size: 26rem;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    margin: 0;
+  }
+
+  // The featured topic fills a section alone, so its label would only
+  // repeat the section's heading and its instructions the section's
+  // description.
+  //
+  > .control-group:has(.feature-topic-on-profile-btn) {
+    > .control-label {
+      @include visually-hidden;
+    }
+
+    > .instructions {
+      display: none;
+    }
+  }
+
+  // The time zone's picker and the button that sets the current zone
+  // share a line, under the group's label.
+  //
+
+  > .control-group.pref-timezone {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+
+    > .control-label {
+      flex-basis: 100%;
+    }
+
+    > :not(.control-label, .instructions) {
+      margin-block-start: 0;
+    }
+  }
+
+  // The editor's wrappers grow to fit the toolbar's buttons, which
+  // pushes the editor past the page's right edge at 400% zoom (WCAG
+  // 1.4.10). We let them shrink, so that the toolbar handles the
+  // overflow itself.
+  //
+  .bio-composer {
+    inline-size: 100%;
+    max-inline-size: 48rem;
+
+    :is(.d-editor, .d-editor-container, .d-editor-textarea-wrapper) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+
+  .file-uploader__preview {
+    inline-size: 100%;
+    max-inline-size: 40rem;
   }
 
   > .save-button {

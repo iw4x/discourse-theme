@@ -47,21 +47,35 @@ import { i18n } from "discourse-i18n";
 // give it a label (WCAG 2.4.4 and 2.5.3).
 //
 export default apiInitializer((api) => {
+  // Each tab lists its sections and each section the groups that it
+  // holds, by a selector that matches the group among the form's
+  // children. Most groups carry a class that names them, but the
+  // featured topic's group is only known by its button.
+  //
   const tabs = {
     account: [
-      ["identity", ["pref-username"]],
-      ["sign_in", ["pref-email"]],
-      ["linked_accounts", ["pref-associated-accounts"]],
+      ["identity", [".pref-username"]],
+      ["sign_in", [".pref-email"]],
+      ["linked_accounts", [".pref-associated-accounts"]],
       [
         "shown_with_name",
-        ["pref-title", "pref-user-status", "pref-primary-group"],
+        [".pref-title", ".pref-user-status", ".pref-primary-group"],
       ],
     ],
     security: [
-      ["password", ["pref-password"]],
-      ["passkeys", ["pref-passkeys"]],
-      ["second_factor", ["pref-second-factor"]],
-      ["devices", ["pref-auth-tokens"]],
+      ["password", [".pref-password"]],
+      ["passkeys", [".pref-passkeys"]],
+      ["second_factor", [".pref-second-factor"]],
+      ["devices", [".pref-auth-tokens"]],
+    ],
+    profile: [
+      ["visibility", [".user-hide-profile"]],
+      [
+        "about",
+        [".pref-bio", ".pref-timezone", ".pref-location", ".pref-website"],
+      ],
+      ["images", [".pref-profile-bg"]],
+      ["featured", [":has(.feature-topic-on-profile-btn)"]],
     ],
   };
 
@@ -316,7 +330,7 @@ export default apiInitializer((api) => {
       form &&
       Object.keys(tabs).find((t) =>
         tabs[t].some(([, groups]) =>
-          groups.some((g) => form.querySelector(`:scope > .${g}`))
+          groups.some((g) => form.querySelector(`:scope > .control-group${g}`))
         )
       );
 
@@ -350,7 +364,7 @@ export default apiInitializer((api) => {
 
     for (const [key, groups] of tabs[tab]) {
       const first = groups
-        .map((g) => form.querySelector(`:scope > .${g}`))
+        .map((g) => form.querySelector(`:scope > .control-group${g}`))
         .find(Boolean);
 
       if (
