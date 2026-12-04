@@ -144,6 +144,16 @@
     #topic-footer-buttons {
       padding-inline-start: 0;
     }
+
+    // Core leaves more room above the post's text than below the post's
+    // buttons (30px against 18px with our spacing), and the topic map
+    // uses 18px all round. We give the post the same 18px at the top,
+    // so that both boxes are padded alike.
+    //
+    .topic-body .cooked {
+      margin-block-start: 0;
+      padding-block-start: var(--space-3);
+    }
   }
 }
 
@@ -167,8 +177,12 @@
       margin-block-end: var(--space-2);
     }
 
+    // The box's top padding was room for the avatar, which no longer
+    // reaches into the box. It gets the same 18px as on desktop.
+    //
     .regular.contents {
       clear: both;
+      padding-block-start: var(--space-3);
       padding-inline-start: calc(48px + var(--space-2));
     }
 
