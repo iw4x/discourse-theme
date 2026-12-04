@@ -21,11 +21,15 @@
 }
 
 // Core rounds avatars and the topic timeline handle with fixed values
-// that bypass the tokens, so we square them explicitly.
+// that bypass the tokens, so we square them explicitly. The counts of
+// new and unread posts get the same treatment. The focus ring follows
+// an element's corners, and around a rounded count it drew a pill.
 //
 img.avatar,
 .avatar-wrapper,
 .avatar-flair,
+.badge-group,
+.badge-notification,
 .timeline-container .topic-timeline .timeline-handle {
   border-radius: 0 !important;
 }
