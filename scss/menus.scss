@@ -1,0 +1,39 @@
+// Menus.
+//
+// The menu behind the header's hamburger button and the sidebar list
+// their links in rows that core holds to a fixed height below 44px. We
+// let the rows grow from 44px instead (see target.scss).
+//
+// Core also cuts names that do not fit on one line short with an
+// ellipsis. With our larger type that hides a good part of most
+// category names, so we let the names wrap. On desktop the menu sets
+// its links in two columns, which leaves the categories too little
+// room even when they wrap, so we give the categories a single column.
+//
+// The menu with the user's notifications explains in a paragraph where
+// to set them up while there are none, and links to the settings from
+// that text. We underline the link, the same as links in posts (see
+// post.scss), so that it does not depend on color alone (1.4.1).
+//
+.sidebar-row {
+  height: auto;
+  min-block-size: 44px;
+}
+
+.sidebar-section-link-wrapper .sidebar-section-link
+  .sidebar-section-link-content-text {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.hamburger-panel .revamped
+  .sidebar-section-wrapper[data-section-name="categories"].sidebar-section
+  .sidebar-section-content {
+  grid-template-columns: 1fr;
+}
+
+.empty-state__body a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
