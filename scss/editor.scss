@@ -1,0 +1,72 @@
+// Editor.
+//
+// Core uses one editor for posts and for the few fields that take
+// formatted text, such as the bio in the preferences. We draw its
+// toolbar the same way in each of them.
+//
+// The toolbar scrolls sideways when its buttons do not fit, and core
+// then shows an arrow at the end that has the scroll hidden. The arrow
+// is as narrow as its icon, so we give it the full 44px (see
+// target.scss). When core scrolls a button into view it leaves a gap
+// for the arrow, and we widen that gap to match.
+//
+// The toolbar clips whatever extends past it, so a focus ring outside
+// a button would be cut short (see focus.scss). We draw the ring
+// inside the buttons instead.
+//
+// Firefox lets the toolbar's strip of buttons take the focus while it
+// scrolls, so that it can be scrolled with the keyboard. The scroll
+// arrow paints over the strip's edge, so we draw the strip's ring from
+// its wrapper, above the arrow. Core also draws a second ring on the
+// switch between the editors, inside our ring around the button,
+// whenever any element around it has the focus. We drop it.
+//
+// The switch's slider is as wide as the button that holds it and
+// paints over a ring's sides when the ring is inside the button. So
+// the switch keeps our ring outside, and we pad the strip's start edge,
+// where the switch sits, far enough for that ring to fit. Without that
+// padding the switch would also touch the editor's edge.
+//
+// The switch between the editors marks the active editor with a knob
+// that casts a faint glow in the accent color. We drop the glow and
+// keep the knob flat, the same as every other edge in the theme.
+//
+.d-editor {
+  .d-editor-button-bar .btn:focus-visible {
+    outline-offset: -3px !important;
+  }
+
+  .d-editor-button-bar:focus-visible {
+    outline: none !important;
+  }
+
+  .d-editor-button-bar__wrap:has(> .d-editor-button-bar:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 3px solid var(--tertiary);
+    pointer-events: none;
+  }
+
+  .composer-toggle-switch__slider {
+    outline: none !important;
+
+    &::before {
+      box-shadow: none;
+    }
+  }
+
+  .d-editor-button-bar {
+    padding-inline-start: 6px;
+    scroll-padding-inline: 44px;
+  }
+
+  .composer-toggle-switch:focus-visible {
+    outline-offset: 3px !important;
+  }
+
+  .d-editor-button-bar__scroll-btn {
+    min-inline-size: 44px;
+  }
+}
