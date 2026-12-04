@@ -8,3 +8,5 @@ en:
     other: "%{count} edits, post edit history"
   more_actions: "More topic actions"
   more_options: "More options"
+  scroll_left: "Scroll left"
+  scroll_right: "Scroll right"

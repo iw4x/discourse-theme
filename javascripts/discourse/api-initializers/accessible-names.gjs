@@ -21,14 +21,29 @@ export default apiInitializer((api) => {
     dag.replace("edits_indicator", PostEditsIndicator);
   });
 
+  // Core renders a number of controls without a name that assistive
+  // technology can announce, and without a way to pass one:
+  //
   // The menu that holds the staff actions for a topic (the wrench) and
   // the menu with the remaining topic actions on phones open from
   // buttons that show only an icon. On phones the composer's tag field
-  // shows only an icon as well. Core renders them without a way to pass
-  // a name, so we add one as soon as such a control appears.
+  // shows only an icon as well.
   //
-  // Note that core never sets the attribute on these controls itself,
-  // so a later render leaves our value alone.
+  // Links that show only a user's avatar (in search results and in the
+  // activity on a profile) leave the image without a text alternative.
+  // We name them the same way as the link on a post author's name.
+  //
+  // On phones a profile's tabs show only their icons and hide their
+  // text, which also hides it from assistive technology. We name each
+  // tab with that text.
+  //
+  // The arrows that scroll a row of tabs sideways, and the buttons that
+  // edit the avatar and the status in the preferences, show only an
+  // icon.
+  //
+  // We add a name as soon as such a control appears. Note that core
+  // never sets the attribute on these controls itself, so a later
+  // render leaves our value alone.
   //
   const names = [
     [
@@ -43,13 +58,36 @@ export default apiInitializer((api) => {
       ".mobile-view .mini-tag-chooser summary.multi-select-header",
       () => i18n("tagging.tags"),
     ],
+    [
+      "a[data-user-card]:has(> img.avatar:only-child), " +
+        "a[data-user-card]:has(> .avatar-wrapper:only-child)",
+      (e) =>
+        i18n("user.profile_possessive", { username: e.dataset.userCard }),
+    ],
+    [
+      '.mobile-view .user-navigation a:not([role="button"])',
+      (e) => e.textContent.trim(),
+    ],
+    [
+      ".horizontal-overflow-nav__scroll-left",
+      () => i18n(themePrefix("scroll_left")),
+    ],
+    [
+      ".horizontal-overflow-nav__scroll-right",
+      () => i18n(themePrefix("scroll_right")),
+    ],
+    ["#edit-avatar", () => i18n("user.change_avatar.title")],
+    [
+      ".pref-user-status button.pad-left",
+      () => i18n("user_status.edit_status"),
+    ],
   ];
 
   const name = (root) => {
     for (const [selector, label] of names) {
       for (const e of root.querySelectorAll(selector)) {
         if (!e.hasAttribute("aria-label")) {
-          e.setAttribute("aria-label", label());
+          e.setAttribute("aria-label", label(e));
         }
       }
     }
