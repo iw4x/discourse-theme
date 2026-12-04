@@ -1,0 +1,139 @@
+// Preferences.
+//
+// Every preferences tab lists its settings in groups. A group opens
+// with a heading, shows its controls under it and ends with a line of
+// instructions. Core sets the groups apart by margins alone, sizes
+// every select to its current choice and leaves the checkboxes at the
+// browser's default size, about 12px. The result reads as a column of
+// loose controls of assorted widths. We give all the tabs the same
+// structure instead.
+//
+// The groups sit in a single column and a rule separates each group
+// from the next. The heading is a step larger than the text and the
+// instructions use the secondary grey (see color.scss), at most 65
+// characters wide so that their lines stay easy to follow. Some values
+// come with a button that edits them, the username for example. Such a
+// value shares one line with its button and is centered on it.
+//
+// The selects share one width, so that the controls in a tab line up
+// in a column. A text field fills the column. A checkbox grows to 1.25
+// times the text's size and its label row to 44px, which makes the
+// whole label the target (2.5.5). Note that the label wraps the
+// checkbox, so a click anywhere on the row toggles it. When the label
+// wraps to more lines the box stays next to the first.
+//
+// Inside some groups (the tracking settings, for example) a label sits
+// above each select and names it. We stack the two with a small gap.
+// The flex layout that we give the other controls would set them side
+// by side.
+//
+// The editor for the user's bio keeps its toolbar on one row and will
+// not get narrower than that row. At 400% zoom it stuck out past the
+// page's right edge (1.4.10). The toolbar scrolls when its buttons do
+// not fit, the same as in the composer, so we let the editor shrink to
+// the column.
+//
+.user-preferences {
+  .form-vertical {
+    width: 40rem;
+  }
+
+  .form-vertical .control-group {
+    margin: 0;
+    padding-block: var(--space-4);
+    border: none;
+    border-block-end: 1px solid var(--content-border-color);
+
+    &:first-child {
+      padding-block-start: 0;
+    }
+  }
+
+  fieldset.control-group {
+    min-inline-size: 0;
+  }
+
+  .control-label {
+    margin-block-end: var(--space-2);
+    font-size: var(--font-up-1);
+    font-weight: bold;
+  }
+
+  .instructions {
+    max-inline-size: 65ch;
+    margin-block-start: var(--space-1);
+    color: var(--primary-high);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .form-vertical .controls:not(.controls-dropdown) + .controls {
+    margin-block-start: 0;
+  }
+
+  .controls-dropdown {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin-block-start: var(--space-2);
+  }
+
+  .form-vertical .select-kit.single-select:not(.dropdown-select-box) {
+    min-inline-size: min(20rem, 100%);
+  }
+
+  .controls > .control-subgroup {
+    flex: 1 1 100%;
+  }
+
+  .bio-composer {
+    inline-size: 100%;
+
+    :is(
+      .d-editor,
+      .d-editor-container,
+      .d-editor-textarea-column,
+      .d-editor-textarea-wrapper,
+      .d-editor-button-bar__wrap,
+      textarea
+    ) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+
+  .controls
+    input:is([type="text"], [type="url"], [type="email"], :not([type])) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  label.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-block-size: 44px;
+    margin: 0;
+    padding-block: calc((44px - 1.5em) / 2);
+
+    input[type="checkbox"] {
+      flex: none;
+      inline-size: 1.25em;
+      block-size: 1.25em;
+      margin: 0.125em 0 0;
+      accent-color: var(--tertiary);
+    }
+  }
+
+  .save-button {
+    margin: 0;
+    padding-block-start: var(--space-4);
+  }
+}
