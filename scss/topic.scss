@@ -229,6 +229,28 @@
   #topic-title h1 > a:first-child::after {
     inset-inline: min(0px, calc(100% - 44px)) 0;
   }
+
+  // A participant's chip ends in a 44px button that removes them, with
+  // its 16px cross centered, so 14px of room sits on each side of the
+  // cross. At the other end core leaves only 6px before the avatar, and
+  // it adds 6px after the name, which makes the chip look lopsided. We
+  // give the avatar the same 14px and drop the margin after the name,
+  // so that both ends match and the name sits 14px from the cross.
+  // The avatar stays 6px from the name, since the two read as one.
+  //
+  // Note that on a phone the cross shrinks to about 14px with the text,
+  // and the chip's right end then comes out 0.8px wider. That seems too
+  // little to chase with a second rule.
+  //
+  .topic-map .participants .user {
+    img.avatar {
+      margin-inline-start: calc((44px - 16px) / 2);
+    }
+
+    .username {
+      margin-inline-end: 0;
+    }
+  }
 }
 
 // Phones. Core floats the avatar beside the name with a negative bottom
