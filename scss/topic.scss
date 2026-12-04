@@ -278,6 +278,17 @@
     button.no-text:is(:hover, :focus-visible) .d-icon {
       color: var(--primary);
     }
+
+    // The chip clips whatever reaches past its border, and our ring
+    // sits 3px outside the element (see focus.scss). The cross's ring
+    // kept only its left edge, which showed as a bar through the name's
+    // last letter, and the name's link lost its ring the same way.
+    // Inside the chip the ring moves 3px into the element, as in the
+    // menus (see menus.scss).
+    //
+    :focus-visible {
+      outline-offset: -3px !important;
+    }
   }
 }
 
