@@ -18,4 +18,30 @@ export default apiInitializer((api) => {
   api.renderInOutlet("login-after-modal-footer", AuthSeparator);
   api.renderInOutlet("create-account-after-modal-footer", AuthSeparator);
 
+  // Core numbers the sign-in form's controls with a tabindex above zero
+  // to set their order. Such numbers move the controls ahead of
+  // everything else on the page, and here they also send the focus
+  // past the link that emails a sign-in link, which the user reaches
+  // only after the button (WCAG 2.4.3). The form's markup follows the
+  // order in which the form reads, so we drop the numbers and let the
+  // focus follow the markup.
+  //
+  const order = (root) => {
+    const controls = root.querySelectorAll(
+      ":is(#login-form, .login-page-cta) [tabindex]"
+    );
+
+    for (const e of controls) {
+      if (e.tabIndex > 0) {
+        e.removeAttribute("tabindex");
+      }
+    }
+  };
+
+  new MutationObserver(() => order(document.body)).observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+
+  order(document.body);
 });
