@@ -18,7 +18,9 @@
 // the field has the focus. The panel with the search's suggestions
 // sits right under the box and covers the bottom side of any ring
 // outside it, so we draw this ring inside the box, the same as in the
-// composer (see composer.scss).
+// composer (see composer.scss). Drawn inside, the ring would leave the
+// box's grey border showing as a line around it, so the border takes
+// the ring's color and the ring starts where the border ends.
 //
 .nav-pills > li .search-types__type {
   min-block-size: 44px;
@@ -44,8 +46,9 @@
   }
 
   &:has(.search-term__input:focus-visible) {
-    outline: 3px solid var(--tertiary) !important;
-    outline-offset: -3px !important;
+    border-color: var(--tertiary);
+    outline: 2px solid var(--tertiary) !important;
+    outline-offset: -1px !important;
   }
 
   .search-term__input:focus-visible {
