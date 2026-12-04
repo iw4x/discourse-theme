@@ -10,16 +10,29 @@
 // in the grey that we use for control edges (see color.scss), which
 // reaches the 3:1 that WCAG wants for a component's boundary (1.4.11).
 //
-// The redesign stacks its fields in rows that touch each other. Our
-// focus ring (see focus.scss) sits outside the field that has the
-// focus, so there the neighboring rows paint over it and only a sliver
-// of it shows. Inside the composer we draw the ring inside the field.
-//
 // The toolbar scrolls sideways when its buttons do not fit, and core
 // then shows an arrow at the end that has the scroll hidden. The arrow
 // is as narrow as its icon, so we give it the full 44px (see
 // target.scss). When core scrolls a button into view it leaves a gap
 // for the arrow, and we widen that gap to match.
+//
+// Our focus ring (see focus.scss) sits outside the element that has
+// the focus. The redesign packs its controls tightly. Its rows touch
+// each other. Its header clips what extends past it, and so does its
+// toolbar, whose scroll arrow also overlaps the button next to it. So
+// in the composer the ring was cut short in many places, and there we
+// draw it inside the element instead.
+//
+// In the dark scheme the ring has the same color as a primary button's
+// fill. On such a button we draw it in the button's text color and
+// keep a band of fill around it, which shows in each scheme.
+//
+// Firefox lets the toolbar's strip of buttons take the focus while it
+// scrolls, so that it can be scrolled with the keyboard. The scroll
+// arrow paints over the strip's edge, so we draw the strip's ring from
+// its wrapper, above the arrow. Core also draws a second ring on the
+// switch between the editors, inside our ring around the button,
+// whenever any element around it has the focus. We drop it.
 //
 // On phones the redesign draws the button that sends the post without
 // its fill. We restore the fill so that it looks the same as every
@@ -37,8 +50,30 @@ body:not(.has-sidebar-page) #reply-control:not(.fullscreen).hide-preview {
     border-block-end: none;
   }
 
-  :is(input, textarea, .select-kit-header, .ProseMirror):focus-visible {
+  :focus-visible {
     outline-offset: -3px !important;
+  }
+
+  .btn-primary:focus-visible {
+    outline-color: var(--d-button-primary-text-color) !important;
+    outline-offset: -6px !important;
+  }
+
+  .d-editor-button-bar:focus-visible {
+    outline: none !important;
+  }
+
+  .d-editor-button-bar__wrap:has(> .d-editor-button-bar:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 3px solid var(--tertiary);
+    pointer-events: none;
+  }
+
+  .composer-toggle-switch__slider {
+    outline: none !important;
   }
 
   .d-editor-button-bar {
