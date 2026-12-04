@@ -27,8 +27,8 @@
 // buttons and fills the buttons that link an account with the accent.
 // We give every button in the panels the full 44px height (WCAG 2.5.5)
 // and draw the linking buttons like the others. The accent stays
-// reserved for the button that saves the page, which we keep at the
-// window's bottom edge while the page scrolls.
+// reserved for the button that saves the page, which closes the page
+// in a separate panel.
 //
 // A panel's content keeps a gap from the panel's sides that shrinks
 // with the page's width, so that at 400% zoom the rows keep enough
@@ -357,13 +357,9 @@
   }
 
   > .save-button {
-    position: sticky;
-    inset-block-end: 0;
-    z-index: 2;
     justify-content: flex-end;
     margin-block-start: var(--space-8);
     padding: var(--space-3) var(--preferences-panel-inset);
     border: 1px solid var(--content-border-color);
-    background: var(--secondary);
   }
 }
