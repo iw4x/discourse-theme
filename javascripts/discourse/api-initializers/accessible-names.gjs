@@ -111,7 +111,9 @@ export default apiInitializer((api) => {
   // categories shows the translation's key where its text belongs. The
   // button that edits the status in the preferences carries such a key
   // as its name. We replace each with the text that it was meant to
-  // have.
+  // have. The menu with the actions for a recently used device is
+  // named "Select a value to filter", which says nothing about the
+  // device (WCAG 2.4.6). We name it after the device instead.
   //
   // We find these by the broken text itself, so once core fixes them
   // the fix here stops applying. Core also renders these attributes
@@ -137,13 +139,24 @@ export default apiInitializer((api) => {
       ["aria-label"],
       () => i18n(themePrefix("edit_status")),
     ],
+    [
+      '.auth-token-dropdown summary[aria-label="Select a value to filter"]',
+      ["aria-label"],
+      (e) =>
+        i18n(themePrefix("device_actions"), {
+          device: e
+            .closest(".auth-token")
+            .querySelector(".auth-token-device")
+            .textContent.trim(),
+        }),
+    ],
   ];
 
   const repair = (root) => {
     for (const [selector, attributes, label] of broken) {
       for (const e of root.querySelectorAll(selector)) {
         for (const a of attributes) {
-          e.setAttribute(a, label());
+          e.setAttribute(a, label(e));
         }
       }
     }

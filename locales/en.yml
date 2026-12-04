@@ -27,3 +27,4 @@ en:
     shown_with_name:
       title: "Shown with your name"
       description: "Your title, status and group appear next to your name."
+  device_actions: "Actions for %{device}"
