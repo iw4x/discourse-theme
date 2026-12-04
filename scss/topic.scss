@@ -146,3 +146,34 @@
     }
   }
 }
+
+// On a phone core floats the avatar next to the name and lets the post
+// box start under it, pulled up by a negative margin and padded at the
+// top to make room. The avatar then sits on the box's top border, as it
+// did on desktop. We give the avatar a spacing step under it and clear
+// the float, so that the box starts below that step.
+//
+// The post's text then also starts past the avatar's column, where the
+// author's name does. Core makes that column 48px with a spacing step
+// after it (it does not use --topic-avatar-width there, it seems), and
+// the box's padding matches the two. The topic map's contents get the
+// same indent, as on desktop. That takes 36px from each line on a
+// narrow screen, which seems a fair price for a text that lines up
+// with the name above it.
+//
+@media (width < 40rem) {
+  .archetype-private_message {
+    .topic-avatar {
+      margin-block-end: var(--space-2);
+    }
+
+    .regular.contents {
+      clear: both;
+      padding-inline-start: calc(48px + var(--space-2));
+    }
+
+    .topic-map {
+      padding-inline-start: calc(48px + var(--space-2));
+    }
+  }
+}
