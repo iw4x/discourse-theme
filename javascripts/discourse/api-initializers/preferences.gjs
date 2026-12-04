@@ -63,6 +63,7 @@ export default apiInitializer((api) => {
   const replies = "#user-email-level";
   const previous = `.select-kit:not(${messages}, ${replies})`;
   const outlet = "span:has(> .user-preferences-notifications-outlet)";
+  const tracking = ".user-preferences__tracking-categories-tags-wrapper > div";
 
   const tabs = {
     account: [
@@ -111,6 +112,26 @@ export default apiInitializer((api) => {
       [
         "include",
         [`${email}:has(> ${previous})`, `${email}:has(> .checkbox-label)`],
+        { described: false },
+      ],
+    ],
+    tracking: [
+      [
+        "topics",
+        [
+          ".user-preferences__tracking-topics-wrapper > " +
+            ".user-preferences_tracking-topics-controls > .controls",
+        ],
+        { described: false },
+      ],
+      [
+        "categories",
+        [`${tracking} > .control-group.category-notifications > .controls`],
+        { described: false },
+      ],
+      [
+        "tags",
+        [`${tracking} > .control-group.tag-notifications > .controls`],
         { described: false },
       ],
     ],
@@ -206,10 +227,24 @@ export default apiInitializer((api) => {
 
   // Some settings come without a line that says what they do, and core
   // offers no way to add one. Each hint names the element that it goes
-  // after, the control that it describes and its text. A hint whose
-  // text quotes a value from the site's settings also names that value.
+  // after, the control that it describes and the key that names it. A
+  // hint that serves several rows works its key out from the row. The
+  // text is ours by default, and a hint whose text quotes a value from
+  // the site's settings names that value too. On the tracking tab core
+  // has the line but puts it after the row, where it cannot sit between
+  // the label and the control, so there the hint copies core's line and
+  // core's copy is hidden (see preferences.scss).
   //
   const settings = () => api.container.lookup("service:site-settings");
+
+  const ours = (key, values) => (anchor, tab) =>
+    i18n(themePrefix(`preferences.${tab}.hints.${key}`), values?.());
+
+  const instructions = (anchor) => {
+    const next = anchor.parentElement.nextElementSibling;
+
+    return next?.matches(".instructions") ? next.textContent.trim() : "";
+  };
 
   const hints = [
     [".user-hide-profile .checkbox-label", "input", "hide_profile"],
@@ -220,11 +255,20 @@ export default apiInitializer((api) => {
       `${email} > label:has(+ ${replies})`,
       "summary",
       "replies",
-      () => ({ count: settings()?.email_time_window_mins ?? 10 }),
+      ours("replies", () => ({
+        count: settings()?.email_time_window_mins ?? 10,
+      })),
     ],
     [`${email} > label:has(+ ${previous})`, "summary", "previous_replies"],
     [".notification-schedule .checkbox-label", "input", "schedule"],
     [".solved-notifications .checkbox-label", "input", "solved"],
+    [
+      ".tracking-controls > label",
+      "summary",
+      (anchor) =>
+        anchor.parentElement.className.match(/tracking-controls__(\S+)/)?.[1],
+      instructions,
+    ],
   ];
 
   // A field whose value takes a set form shows that form until the
@@ -499,36 +543,38 @@ export default apiInitializer((api) => {
       }
     }
 
-    for (const [selector, control, key, values = () => ({})] of hints) {
-      const anchor = form.querySelector(selector);
-      const id = `preferences-hint-${key}`;
+    for (const [selector, control, name, text] of hints) {
+      for (const anchor of form.querySelectorAll(selector)) {
+        const key = typeof name === "function" ? name(anchor) : name;
+        const content = key ? (text ?? ours(key))(anchor, tab) : "";
+        const id = `preferences-hint-${key}`;
 
-      if (!anchor) {
-        continue;
-      }
+        if (!content) {
+          continue;
+        }
 
-      if (!anchor.nextElementSibling?.matches(`#${id}`)) {
-        const hint = element(
-          tab,
-          "div",
-          "instructions preferences-hint",
-          i18n(themePrefix(`preferences.${tab}.hints.${key}`), values())
-        );
+        let hint = anchor.nextElementSibling;
 
-        hint.id = id;
-        anchor.after(hint);
-      }
+        if (!hint?.matches(`#${id}`)) {
+          hint = element(tab, "div", "instructions preferences-hint");
+          hint.id = id;
+          anchor.after(hint);
+        }
 
-      // The control can render after its label (the bio's editor does),
-      // so we tie the hint to it on whichever pass finds it.
-      //
-      const target = anchor
-        .closest(".controls, .control-group")
-        .querySelector(control);
-      const ids = target?.getAttribute("aria-describedby")?.split(" ") ?? [];
+        set(hint, "textContent", content);
 
-      if (target && !ids.includes(id)) {
-        target.setAttribute("aria-describedby", [...ids, id].join(" "));
+        // The control can render after its label (the bio's editor
+        // does), so we tie the hint to it on whichever pass finds it.
+        //
+        const target = anchor
+          .closest(".controls, .control-group")
+          .querySelector(control);
+        const ids =
+          target?.getAttribute("aria-describedby")?.split(" ") ?? [];
+
+        if (target && !ids.includes(id)) {
+          target.setAttribute("aria-describedby", [...ids, id].join(" "));
+        }
       }
     }
 

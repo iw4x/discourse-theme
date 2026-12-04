@@ -251,6 +251,61 @@
     }
   }
 
+  // On the tracking tab core wraps its settings in a few layers of
+  // elements. In the groups for the categories and the tags, core
+  // places the instructions that belong to a row after that row. We lay
+  // the wrappers out the same way, so that each setting's controls
+  // become a row in the form. Our hint copies each row's instructions
+  // into the row (see preferences.gjs), so we hide core's copy, and
+  // each group's label only repeats its section's heading.
+  //
+  > .user-preferences__tracking-topics-wrapper,
+  .user-preferences_tracking-topics-controls,
+  > .user-preferences__tracking-categories-tags-wrapper,
+  > .user-preferences__tracking-categories-tags-wrapper > div,
+  > .user-preferences__tracking-categories-tags-wrapper > div > .control-group {
+    display: contents;
+  }
+
+  :is(
+      .user-preferences__tracking-topics-wrapper,
+      .category-notifications,
+      .tag-notifications
+    )
+    > .control-label {
+    @include visually-hidden;
+  }
+
+  :is(.category-notifications, .tag-notifications) > .instructions,
+  .user-preferences__tracking-categories-tags-wrapper > div > :is(span, br) {
+    display: none;
+  }
+
+  .user-preferences_tracking-topics-controls > .controls,
+  :is(.category-notifications, .tag-notifications) > .tracking-controls {
+    @include controls-row;
+  }
+
+  // The fields that pick categories and tags are as wide as a wide
+  // field. The link that lists the topics in a row's categories comes
+  // under the field as a full target.
+  //
+  .tracking-controls {
+    > .select-kit.multi-select {
+      inline-size: 40rem;
+      max-inline-size: 100%;
+    }
+
+    > a.show-tracking {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      order: 4;
+      min-block-size: 44px;
+      margin-block-start: var(--space-1);
+    }
+  }
+
   // Plugins add their settings to the notifications tab inside an
   // outlet, which core wraps in a span. We lay the wrappers out the
   // same way, so that the settings in them become the form's rows. A
