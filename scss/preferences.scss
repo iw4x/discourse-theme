@@ -4,38 +4,46 @@
 // with a heading, shows its controls under it and ends with a line of
 // instructions. Core sets the groups apart by margins alone, sizes
 // every select to its current choice and leaves the checkboxes at the
-// browser's default size, about 12px. The result reads as a column of
-// loose controls of assorted widths. We give all the tabs the same
-// structure instead.
+// browser's default size, about 12px. The result reads as loose
+// controls of assorted widths scattered down the page, and the
+// instructions for a control sit under it, after the user has already
+// passed it. We lay all the tabs out as a list of settings instead,
+// which is how most settings screens look.
 //
-// The groups sit in a single column and a rule separates each group
-// from the next. The heading is a step larger than the text and the
-// instructions use the secondary grey (see color.scss), at most 65
-// characters wide so that their lines stay easy to follow. Some values
-// come with a button that edits them, the username for example. Such a
-// value shares one line with its button and is centered on it.
+// Each setting is a row and a rule separates the rows. On the left the
+// row names the setting and describes it, and on the right it holds
+// the control. A reader who scans the page thus meets the description
+// next to the name, before acting on the control. Note that the markup
+// keeps core's order, so assistive technology still reads the name,
+// then the control, then the description. The rows sit in a column
+// narrow enough for the name to stay close to its control. On a narrow
+// window a row stacks its parts instead.
 //
-// The selects share one width, so that the controls in a tab line up
-// in a column. A text field fills the column. A checkbox grows to 1.25
-// times the text's size and its label row to 44px, which makes the
-// whole label the target (2.5.5). Note that the label wraps the
-// checkbox, so a click anywhere on the row toggles it. When the label
-// wraps to more lines the box stays next to the first.
+// Most groups hold a single setting and become one row. We recognize
+// them by their shape. Such a group has a heading and a single set of
+// controls, with the instructions as the only other part. Its controls
+// hold nothing but simple controls (a button, a select, a field) and
+// perhaps the value that a button edits. Every other group (the list
+// of checkboxes, the email addresses, the recently used devices) keeps
+// its parts stacked under its heading. Inside such a group each select
+// that comes with a label becomes a row, and each checkbox becomes a
+// row as wide as the column.
 //
-// Inside some groups (the tracking settings, for example) a label sits
-// above each select and names it. We stack the two with a small gap.
-// The flex layout that we give the other controls would set them side
-// by side.
+// A checkbox grows to 1.25 times the text's size and its row to 44px.
+// The label wraps the checkbox, so the whole row is the target and a
+// click anywhere on it toggles the box (2.5.5). When the label wraps
+// to more lines the box stays next to the first.
 //
-// The editor for the user's bio keeps its toolbar on one row and will
-// not get narrower than that row. At 400% zoom it stuck out past the
-// page's right edge (1.4.10). The toolbar scrolls when its buttons do
-// not fit, the same as in the composer, so we let the editor shrink to
-// the column.
+// The selects share one width, so that the controls on the right line
+// up in a column. Core keeps a button's label on one line, and at 400%
+// zoom the longer labels (Manage Two-Factor Authentication) stuck out
+// past the page's right edge (1.4.10). We let them wrap.
 //
+$preferences-stack-max: 45rem;
+
 .user-preferences {
   .form-vertical {
-    width: 40rem;
+    width: 48rem;
   }
 
   .form-vertical .control-group {
@@ -43,10 +51,6 @@
     padding-block: var(--space-4);
     border: none;
     border-block-end: 1px solid var(--content-border-color);
-
-    &:first-child {
-      padding-block-start: 0;
-    }
   }
 
   fieldset.control-group {
@@ -54,68 +58,139 @@
   }
 
   .control-label {
-    margin-block-end: var(--space-2);
-    font-size: var(--font-up-1);
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-0);
     font-weight: bold;
   }
 
   .instructions {
     max-inline-size: 65ch;
-    margin-block-start: var(--space-1);
+    margin: 0;
     color: var(--primary-high);
-  }
-
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
   }
 
   .form-vertical .controls:not(.controls-dropdown) + .controls {
     margin-block-start: 0;
   }
 
-  .controls-dropdown {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
-    margin-block-start: var(--space-2);
+  // A group of one setting.
+  //
+  .form-vertical
+    .control-group:has(> .control-label):has(> .controls):not(
+      :has(> :not(.control-label, .controls, .instructions)),
+      :has(> .controls ~ .controls),
+      :has(
+          > .controls
+            > :not(
+              .btn,
+              .select-kit,
+              .static,
+              img.avatar,
+              input:not([type="checkbox"])
+            )
+        )
+    ) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label control"
+      "help control";
+    align-items: center;
+    gap: var(--space-1) var(--space-6);
+
+    > .control-label {
+      grid-area: label;
+      margin: 0;
+    }
+
+    &:not(:has(> .instructions)) > .control-label {
+      grid-row: 1 / 3;
+    }
+
+    > .instructions {
+      grid-area: help;
+    }
+
+    > .controls {
+      grid-area: control;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0;
+    }
+
+    @media (width <= $preferences-stack-max) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "label"
+        "help"
+        "control";
+
+      &:not(:has(> .instructions)) > .control-label {
+        grid-row: auto;
+      }
+
+      > .controls {
+        justify-content: flex-start;
+        margin-block-start: var(--space-1);
+      }
+    }
   }
 
-  .form-vertical .select-kit.single-select:not(.dropdown-select-box) {
-    min-inline-size: min(20rem, 100%);
+  .controls-dropdown,
+  .control-subgroup {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    padding-block: var(--space-1);
+    text-align: start;
+
+    > label,
+    > .instructions {
+      margin: 0;
+      color: var(--primary);
+    }
+  }
+
+  .controls-dropdown {
+    > label {
+      flex: 1 1 20rem;
+    }
+
+    > .instructions {
+      flex-basis: 100%;
+      color: var(--primary-high);
+    }
+  }
+
+  .controls:has(> .controls),
+  .tracking-controls.user-notifications {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .controls-dropdown + .controls-dropdown {
+    border-block-start: 1px solid var(--content-border-color);
   }
 
   .controls > .control-subgroup {
     flex: 1 1 100%;
   }
 
-  .bio-composer {
-    inline-size: 100%;
-
-    :is(
-      .d-editor,
-      .d-editor-container,
-      .d-editor-textarea-column,
-      .d-editor-textarea-wrapper,
-      .d-editor-button-bar__wrap,
-      textarea
-    ) {
-      min-inline-size: 0;
-      max-inline-size: 100%;
-    }
-  }
-
-  .controls
-    input:is([type="text"], [type="url"], [type="email"], :not([type])) {
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: none;
+  .form-vertical .select-kit.single-select:not(.dropdown-select-box) {
+    min-inline-size: 16rem;
+    max-inline-size: 100%;
   }
 
   label.checkbox-label {
     display: flex;
+    flex: 1 1 100%;
     align-items: flex-start;
     gap: var(--space-2);
     box-sizing: border-box;
@@ -130,6 +205,12 @@
       margin: 0.125em 0 0;
       accent-color: var(--tertiary);
     }
+  }
+
+  .btn {
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: start;
   }
 
   .save-button {
