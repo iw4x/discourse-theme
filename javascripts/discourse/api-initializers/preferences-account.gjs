@@ -223,23 +223,17 @@ export default apiInitializer((api) => {
     const edit = group?.querySelector(".username-preference__edit-username");
     const input = group?.querySelector(".username-preference__input");
 
-    // Core may render the button before it handles a click, in which
-    // case the click changes nothing and no further render follows to
-    // call us again. So we try again shortly, up to a fixed limit.
+    // The button toggles the editing state and core only renders the
+    // field on its next pass. Until then our observer can call us more
+    // than once, since the elements that we insert count as changes
+    // too, and a second click would switch the state back. So we click
+    // each button once. After a cancel core renders a new button, which
+    // gets its click in turn.
     //
-    if (edit) {
+    if (edit && !clicked.has(edit)) {
+      clicked.add(edit);
       group.classList.remove("is-changed");
       edit.click();
-
-      if (!retry && attempts < 20) {
-        attempts++;
-        retry = setTimeout(() => {
-          retry = null;
-          update();
-        }, 100);
-      }
-    } else if (input) {
-      attempts = 0;
     }
 
     if (group && !group.querySelector(":scope > .preferences-username-hint")) {
@@ -299,8 +293,7 @@ export default apiInitializer((api) => {
   // the field is back.
   //
   let refocus = false;
-  let retry = null;
-  let attempts = 0;
+  const clicked = new WeakSet();
 
   const cancel =
     ".pref-username .form-horizontal .btn:not(.username-preference__submit)";
