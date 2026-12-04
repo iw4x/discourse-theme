@@ -20,7 +20,10 @@
 // outside it, so we draw this ring inside the box, the same as in the
 // composer (see composer.scss). Drawn inside, the ring would leave the
 // box's grey border showing as a line around it, so the border takes
-// the ring's color and the ring starts where the border ends.
+// the ring's color and the ring starts where the border ends. An
+// outline pulled inside by an offset rounds apart from the border on
+// some screens, and a gap opens between the two. An inset shadow
+// starts right at the border's inner edge, so we draw the ring as one.
 //
 .nav-pills > li .search-types__type {
   min-block-size: 44px;
@@ -47,8 +50,8 @@
 
   &:has(.search-term__input:focus-visible) {
     border-color: var(--tertiary);
-    outline: 2px solid var(--tertiary) !important;
-    outline-offset: -1px !important;
+    outline: none !important;
+    box-shadow: inset 0 0 0 2px var(--tertiary);
   }
 
   .search-term__input:focus-visible {
