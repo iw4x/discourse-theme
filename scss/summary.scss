@@ -26,7 +26,10 @@
 //
 // Core sets the section headings in capitals, which are harder to read
 // than mixed case, especially for readers with dyslexia. We keep the
-// headings as written and set them a step larger instead.
+// headings as written and set them a step larger instead. Core also
+// separates the sections by less space than it leaves under each
+// heading, so a heading sat closer to the section above than to its
+// content. We double the space between the sections.
 //
 // The lists of top topics and replies put each entry's date above its
 // title and draw a line down the left side of each entry. We put the
@@ -75,6 +78,10 @@
   block-size: 0.73em;
   inline-size: auto;
   vertical-align: baseline;
+}
+
+.user-content .top-section {
+  margin-block-end: var(--space-7);
 }
 
 .user-content .stats-title {
