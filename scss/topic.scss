@@ -245,10 +245,13 @@
   // The name's line box is centered on the avatar, but the box centers
   // the font's capitals, and usernames are mostly lowercase. Their
   // letters sat 1.8px below the avatar's middle on desktop and 1.15px
-  // below it on a phone, which is enough to look off. Raising the name
-  // by 0.09em brings the middle of Inter's x-height to within 0.3px of
-  // the avatar's at both sizes. A name in capitals then sits 1.3px high
-  // (1.6px on a phone), which seems the better trade.
+  // below it on a phone, which is enough to look off, more so next to
+  // the cross with its sharp corners. Inter's metrics suggested 0.09em,
+  // but the rendered letters, measured in screenshots, still came out a
+  // device pixel lower than the cross. At 0.125em the letters share the
+  // cross's middle, and the avatar's, within a device pixel at both
+  // sizes. A name in capitals then sits about 2px high, which seems the
+  // better trade.
   //
   .topic-map .participants .user {
     img.avatar {
@@ -257,7 +260,7 @@
 
     .username {
       margin-inline-end: 0;
-      translate: 0 -0.09em;
+      translate: 0 -0.125em;
     }
 
     // The cross is a secondary action next to the name, and in full
