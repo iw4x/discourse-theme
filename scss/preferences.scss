@@ -1,10 +1,21 @@
 // Account preferences.
 //
-// The account tab is split into sections, each opened by a heading
-// that we insert (see preferences-account.gjs). We draw a section as a
-// panel. The heading and each of core's groups that follow it become
-// the panel's rows and a rule separates the rows. The panels span the
-// page's whole width, with a fixed gap between them.
+// The account tab opens with the tab's name and a card with the
+// user's picture, followed by sections that each start with a heading.
+// We insert all of these (see preferences-account.gjs). We draw the
+// card and each section as a panel. A section's heading and each of
+// core's groups that follow it become the panel's rows and a rule
+// separates the rows. The panels span the page's whole width, with a
+// fixed gap between them, and the tab's name stands above them without
+// a border.
+//
+// In the sections for the email addresses and the linked accounts the
+// rows are the addresses and the accounts themselves, with rules that
+// run across the whole panel. The section's heading already names
+// them, so the group's label would only repeat it. We keep that label
+// for assistive technology and hide it from view. The email group's
+// instructions move into the section's description and we hide them
+// as well.
 //
 // Inside a row the setting's name comes first, then its instructions,
 // then the control, so a reader meets the description before acting
@@ -30,14 +41,68 @@
   inline-size: auto;
   max-inline-size: none;
 
+  > .preferences-title {
+    h1 {
+      margin: 0;
+      font-size: var(--font-up-4);
+      line-height: var(--line-height-small);
+    }
+
+    p {
+      margin: var(--space-1) 0 0;
+      color: var(--primary-medium);
+    }
+  }
+
+  > .preferences-profile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-block-start: var(--space-6);
+    padding: var(--space-4) var(--preferences-panel-inset);
+    border: 1px solid var(--content-border-color);
+
+    .avatar {
+      flex: none;
+      inline-size: 96px;
+      block-size: 96px;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .preferences-profile__names {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .preferences-profile__name {
+    font-size: var(--font-up-2);
+    font-weight: bold;
+  }
+
+  .preferences-profile__meta {
+    color: var(--primary-medium);
+  }
+
+  .preferences-profile__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  > .control-group.pref-avatar {
+    display: none;
+  }
+
   > .preferences-section {
     margin-block-start: var(--space-8);
     padding: var(--space-4) var(--preferences-panel-inset);
     border: 1px solid var(--content-border-color);
-
-    &:first-of-type {
-      margin-block-start: 0;
-    }
 
     h2 {
       margin: 0;
@@ -120,12 +185,29 @@
     border: 1px solid var(--content-border-color);
   }
 
-  .pref-avatar img.avatar {
-    inline-size: 96px;
-    block-size: 96px;
+  > :is(.pref-email, .pref-associated-accounts) {
+    gap: 0;
+    padding: 0;
+
+    > :not(.control-label, .instructions) {
+      margin: 0;
+    }
+
+    > .control-label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .pref-email {
+    > .instructions {
+      display: none;
+    }
+
     .emails {
       margin: 0;
     }
@@ -136,7 +218,12 @@
       align-items: center;
       gap: var(--space-2);
       margin: 0;
+      padding: var(--space-3) var(--preferences-panel-inset);
       border: none;
+
+      + .row.email {
+        border-block-start: 1px solid var(--content-border-color);
+      }
     }
 
     .email-first {
@@ -154,6 +241,11 @@
       margin-inline-start: auto;
     }
 
+    > .controls {
+      padding: var(--space-2) var(--preferences-panel-inset);
+      border-block-start: 1px solid var(--content-border-color);
+    }
+
     .controls a {
       display: inline-flex;
       align-items: center;
@@ -161,22 +253,9 @@
     }
   }
 
-  // The section's heading already names the linked accounts, so the
-  // group's label would only repeat it. We keep the label for assistive
-  // technology and hide it from view.
-  //
-  .pref-associated-accounts > .control-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .associated-accounts {
     inline-size: 100%;
-    margin: calc(-1 * var(--space-2)) 0;
+    margin: 0;
     border: none;
     border-collapse: collapse;
 
@@ -190,16 +269,17 @@
     }
 
     td {
-      padding-block: var(--space-2);
+      padding-block: var(--space-3);
       vertical-align: middle;
     }
 
     .associated-account__icon {
       inline-size: 1%;
-      padding-inline-end: var(--space-2);
+      padding-inline: var(--preferences-panel-inset) var(--space-3);
     }
 
     .associated-account__actions {
+      padding-inline-end: var(--preferences-panel-inset);
       text-align: end;
     }
 

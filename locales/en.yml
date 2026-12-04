@@ -11,14 +11,17 @@ en:
   scroll_left: "Scroll left"
   scroll_right: "Scroll right"
   change_username: "Change username"
+  change_picture: "Change picture"
+  view_profile: "View profile"
   edit_status: "Edit status"
   preferences_account:
+    description: "Your identity on the forum and how you sign in."
     identity:
       title: "Identity"
       description: "How other members see you."
     sign_in:
       title: "Sign-in"
-      description: "The addresses you sign in with and receive mail at."
+      description: "The addresses you sign in with and receive mail at. Never shown to other members."
     linked_accounts:
       title: "Linked accounts"
       description: "Sign in with one of these instead of your password."
