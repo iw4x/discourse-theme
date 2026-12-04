@@ -41,3 +41,16 @@ html {
     scroll-padding-block-end: var(--composer-height);
   }
 }
+
+// Core slides the links that skip to the page's content in from above
+// the window when they receive the focus and stops them at the window's
+// top edge. Our ring sits outside the link, so its upper side would be
+// out of view. We stop the links far enough down for the whole ring to
+// show.
+//
+#skip-links__container a:focus,
+a#user-nav-skip-link:focus,
+a#skip-link:focus,
+.skip-link:focus {
+  top: var(--space-2);
+}
