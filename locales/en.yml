@@ -118,6 +118,15 @@ en:
         color_mode: "Auto follows your device's light or dark setting."
         home: "The page you land on when you open the forum."
         send_shortcut: "The other key starts a new line."
+    navigation:
+      title: "Navigation menu"
+      description: "How the sidebar treats topic lists with new activity."
+      lists:
+        title: "Lists with new or unread topics"
+        description: "Applies to the topic lists in the sidebar, such as a category."
+      hints:
+        filtered: "Instead of the full list."
+        count: "Instead of a dot."
     notifications:
       title: "Notifications"
       description: "What the forum tells you about and how it reaches you."

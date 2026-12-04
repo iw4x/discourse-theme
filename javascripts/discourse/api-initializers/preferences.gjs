@@ -166,6 +166,9 @@ export default apiInitializer((api) => {
         { described: false },
       ],
     ],
+    navigation: [
+      ["lists", [".control-group.preferences-navigation-menu-navigation"]],
+    ],
     notifications: [
       [
         "activity",
@@ -302,6 +305,8 @@ export default apiInitializer((api) => {
       instructions,
     ],
     [".color-scheme > .control-label", "summary", "color_mode"],
+    [".pref-link-to-filtered-list .checkbox-label", "input", "filtered"],
+    [".pref-show-count-new-items .checkbox-label", "input", "count"],
     [".control-group.home > .control-label", "summary", "home"],
     [".pref-send-shortcut > label", "summary", "send_shortcut"],
     [

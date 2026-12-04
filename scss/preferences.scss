@@ -474,6 +474,31 @@
     white-space: nowrap;
   }
 
+  // On the navigation menu tab core puts both checkboxes in one group,
+  // under a legend (Navigation) and a line that names the lists that
+  // they affect. Our section's heading and description say both, so
+  // we hide the two and lay each checkbox's controls out as a row.
+  //
+  > .control-group.preferences-navigation-menu-navigation {
+    display: contents;
+
+    > .control-label {
+      @include visually-hidden;
+    }
+
+    > .controls {
+      display: contents;
+
+      > label:not(.checkbox-label) {
+        display: none;
+      }
+
+      > .controls {
+        @include controls-row;
+      }
+    }
+  }
+
   // Plugins add their settings to the notifications tab inside an
   // outlet, which core wraps in a span. We lay the wrappers out the
   // same way, so that the settings in them become the form's rows. A
