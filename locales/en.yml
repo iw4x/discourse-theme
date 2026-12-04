@@ -85,3 +85,5 @@ en:
         previous_replies: "Add the earlier replies of the topic at the bottom of each email."
   device_actions: "Actions for %{device}"
   email_actions: "Actions for %{email}"
+  schedule_start: "%{day} start"
+  schedule_end: "%{day} end"

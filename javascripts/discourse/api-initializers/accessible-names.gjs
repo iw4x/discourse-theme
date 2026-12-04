@@ -108,18 +108,37 @@ export default apiInitializer((api) => {
   // to them (WCAG 2.5.3). We name each with its label and its value.
   // Core ties no label to the dropdown, so we take the label in the
   // dropdown's controls. Where there is none, we take the group's
-  // label.
+  // label, and we prefer a plain label to the group's heading, since
+  // the push notifications group shows the plain one (see
+  // preferences.scss). That dropdown is named after the group's heading
+  // (Live notifications) instead, which we replace the same way. In the
+  // notification schedule the label is the day's name on the dropdown's
+  // row. We add start to it for the first dropdown and end for the
+  // second.
   //
   const filter = i18n("select_kit.filter_by", { name: "" });
+  const live = i18n("user.desktop_notifications.label");
+  const header = "summary.select-kit-header";
 
   const dropdown = (e) => {
-    const label =
-      e.closest(".controls")?.querySelector(":scope > label") ??
-      e.closest(".control-group")?.querySelector(":scope > .control-label");
+    const group = e.closest(".control-group");
+    const day = e.closest("tr")?.querySelector(".day-label");
+    const label = day
+      ? i18n(
+          themePrefix(
+            e.closest(".starts-at") ? "schedule_start" : "schedule_end"
+          ),
+          { day: day.textContent.trim() }
+        )
+      : (
+          e.closest(".controls")?.querySelector(":scope > label") ??
+          group?.querySelector(":scope > label:not(.control-label)") ??
+          group?.querySelector(":scope > .control-label")
+        )?.textContent.trim();
 
     return [
-      label?.textContent.trim(),
-      e.getAttribute("aria-label").slice(filter.length),
+      label,
+      e.querySelector(".select-kit-selected-name")?.textContent.trim(),
     ]
       .filter(Boolean)
       .join(", ");
@@ -163,7 +182,12 @@ export default apiInitializer((api) => {
       () => i18n(themePrefix("edit_status")),
     ],
     [
-      `.user-preferences summary.select-kit-header[aria-label^="${filter}"]`,
+      `.user-preferences ${header}[aria-label^="${filter}"]`,
+      ["aria-label"],
+      dropdown,
+    ],
+    [
+      `.desktop-notifications ${header}[aria-label^="${live}, "]`,
       ["aria-label"],
       dropdown,
     ],
