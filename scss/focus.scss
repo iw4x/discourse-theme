@@ -21,3 +21,23 @@
   outline: 3px solid var(--tertiary) !important;
   outline-offset: 3px !important;
 }
+
+// WCAG at level AAA also wants the element with the focus to stay in
+// full view (2.4.12). The header stays at the window's top edge and
+// can cover a focused element. The open composer stays at the bottom
+// edge and can cover one as well. When the focus moves to an element
+// out of view the browser scrolls it into view, and the scroll padding
+// below keeps it from stopping under the header and under the
+// composer. Core keeps the header's height in --header-offset and the
+// composer's in --composer-height.
+//
+// Note that the browser does not scroll an element that is already
+// partly in view. We handle that case in focus-in-view.gjs.
+//
+html {
+  scroll-padding-block-start: var(--header-offset);
+
+  &.composer-open {
+    scroll-padding-block-end: var(--composer-height);
+  }
+}
