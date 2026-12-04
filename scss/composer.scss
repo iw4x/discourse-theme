@@ -34,6 +34,10 @@
 // switch between the editors, inside our ring around the button,
 // whenever any element around it has the focus. We drop it.
 //
+// The switch between the editors marks the active editor with a knob
+// that casts a faint glow in the accent color. We drop the glow and
+// keep the knob flat, the same as every other edge in the theme.
+//
 // On phones the redesign draws the button that sends the post without
 // its fill. We restore the fill so that it looks the same as every
 // other primary button.
@@ -74,6 +78,10 @@ body:not(.has-sidebar-page) #reply-control:not(.fullscreen).hide-preview {
 
   .composer-toggle-switch__slider {
     outline: none !important;
+
+    &::before {
+      box-shadow: none;
+    }
   }
 
   .d-editor-button-bar {
