@@ -1,0 +1,60 @@
+// Composer.
+//
+// We use core's redesigned composer (the enable_composer_redesign
+// setting) and keep its layout with a few changes.
+//
+// On desktop core floats the composer as a card that lines up with the
+// page column's left edge. We center it in the window instead. Core
+// also sets the card off from the page with a wide, faint shadow, which
+// Firefox draws in visible bands. We replace the shadow with a border
+// in the grey that we use for control edges (see color.scss), which
+// reaches the 3:1 that WCAG wants for a component's boundary (1.4.11).
+//
+// The redesign stacks its fields in rows that touch each other. Our
+// focus ring (see focus.scss) sits outside the field that has the
+// focus, so there the neighboring rows paint over it and only a sliver
+// of it shows. Inside the composer we draw the ring inside the field.
+//
+// The toolbar scrolls sideways when its buttons do not fit, and core
+// then shows an arrow at the end that has the scroll hidden. The arrow
+// is as narrow as its icon, so we give it the full 44px (see
+// target.scss). When core scrolls a button into view it leaves a gap
+// for the arrow, and we widen that gap to match.
+//
+// On phones the redesign draws the button that sends the post without
+// its fill. We restore the fill so that it looks the same as every
+// other primary button.
+//
+body:not(.has-sidebar-page) #reply-control:not(.fullscreen).hide-preview {
+  margin-inline: auto;
+}
+
+#reply-control {
+  box-shadow: none;
+
+  &:not(.closed) {
+    border: 1px solid var(--primary-300);
+    border-block-end: none;
+  }
+
+  :is(input, textarea, .select-kit-header, .ProseMirror):focus-visible {
+    outline-offset: -3px !important;
+  }
+
+  .d-editor-button-bar {
+    scroll-padding-inline: 44px;
+  }
+
+  .d-editor-button-bar__scroll-btn {
+    min-inline-size: 44px;
+  }
+}
+
+.composer-footer .submit-panel .save-or-cancel .btn.btn-primary {
+  background: var(--d-button-primary-bg-color);
+  color: var(--d-button-primary-text-color);
+
+  &:hover {
+    background: var(--d-button-primary-bg-color--hover);
+  }
+}
