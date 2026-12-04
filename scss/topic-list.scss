@@ -18,6 +18,12 @@
 // Every other link and button in the list, including the column
 // headings that sort it, gets a 44px target area (see target.scss).
 //
+// The lists of messages on a profile put the button that dismisses
+// the new and unread messages above the list. The button acts on the
+// list as a whole, so we move it below the list, after the messages
+// that it dismisses. Core adds a second button below a long list, and
+// there we keep that one alone.
+//
 .topic-list {
   .main-link {
     position: relative;
@@ -49,5 +55,19 @@
 
   .topic-item-stats {
     margin-block-start: var(--space-4);
+  }
+}
+
+.paginated-topics-list {
+  display: flex;
+  flex-direction: column;
+
+  > .dismiss-container-top {
+    order: 1;
+    margin-block-start: var(--space-4);
+  }
+
+  &:has(> .dismiss-container-bottom) > .dismiss-container-top {
+    display: none;
   }
 }
