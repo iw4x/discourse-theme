@@ -1136,3 +1136,12 @@
     border: 1px solid var(--content-border-color);
   }
 }
+
+// The forum runs no events, so the calendar tab would only hold its
+// description (see preferences.gjs). Core shows each tab through the
+// selector in the user's navigation, so ours goes through it as well.
+//
+:is(.nav-pills, .new-user-wrapper .user-navigation .nav-pills)
+  > li.user-nav__preferences-calendar-subscriptions {
+  display: none;
+}

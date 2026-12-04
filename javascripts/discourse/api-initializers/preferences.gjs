@@ -715,4 +715,20 @@ export default apiInitializer((api) => {
   });
 
   update();
+
+  // The calendar tab offers links that keep a calendar app in step
+  // with the user's events. The forum runs no events, so the tab has
+  // nothing to offer but its description. We hide the tab (see
+  // preferences.scss) and send whoever opens its address to the
+  // account tab.
+  //
+  api.onPageChange((url) => {
+    const calendar = /\/preferences\/calendar-subscriptions\/?(?=[?#]|$)/;
+
+    if (calendar.test(url)) {
+      api.container
+        .lookup("service:router")
+        .replaceWith(url.replace(calendar, "/preferences/account"));
+    }
+  });
 });
