@@ -30,6 +30,37 @@
   outline-offset: 3px !important;
 }
 
+// A text field counts as :focus-visible whenever it has the focus, so
+// the ring above would also show on a field that the user clicked. We
+// keep the ring for a field that the keyboard moved the focus to (see
+// focus-source.gjs). A field that got the focus otherwise shows core's
+// highlight, a line inside its border. An editor has no such highlight
+// in core and shows nothing.
+//
+html:not([data-focus-source="keyboard"])
+  :is(
+    input:not(
+        [type="button"],
+        [type="checkbox"],
+        [type="color"],
+        [type="file"],
+        [type="image"],
+        [type="radio"],
+        [type="range"],
+        [type="reset"],
+        [type="submit"]
+      ),
+    textarea
+  ):focus-visible {
+  outline: 2px solid var(--d-input-focused-color) !important;
+  outline-offset: -2px !important;
+}
+
+html:not([data-focus-source="keyboard"])
+  :is(.d-editor-input, [contenteditable="true"]):focus-visible {
+  outline: none !important;
+}
+
 // WCAG at level AAA also wants the element with the focus to stay in
 // full view (2.4.12). The header stays at the window's top edge and
 // can cover a focused element. The open composer stays at the bottom

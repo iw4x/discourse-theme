@@ -24,6 +24,8 @@
 // outline pulled inside by an offset rounds apart from the border on
 // some screens, and a gap opens between the two. An inset shadow
 // starts right at the border's inner edge, so we draw the ring as one.
+// The ring shows when the keyboard moved the focus to the field (see
+// focus-source.gjs). A click on the field colors the border alone.
 //
 .nav-pills > li .search-types__type {
   min-block-size: 44px;
@@ -48,8 +50,11 @@
     outline: none;
   }
 
-  &:has(.search-term__input:focus-visible) {
+  &:has(.search-term__input:focus) {
     border-color: var(--tertiary);
+  }
+
+  html[data-focus-source="keyboard"] &:has(.search-term__input:focus-visible) {
     outline: none !important;
     box-shadow: inset 0 0 0 2px var(--tertiary);
   }
