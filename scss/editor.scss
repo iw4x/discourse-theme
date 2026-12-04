@@ -29,7 +29,17 @@
 //
 // The switch between the editors marks the active editor with a knob
 // that casts a faint glow in the accent color. We drop the glow and
-// keep the knob flat, the same as every other edge in the theme.
+// keep the knob flat, the same as every other edge in the theme. Core
+// fills the knob with a dark accent tint, which stands out from the
+// editor's background by about 2:1. The knob is what tells the two
+// states apart, so it needs 3:1 (WCAG 1.4.11). We fill it with the
+// accent itself and draw the icon on it in the background's color.
+//
+// Core also sizes the knob from the track's height and moves it with
+// fixed offsets, which leaves it off center in its half and lets it
+// stop before the track's middle. We give the track a field's edge and
+// size everything from its halves: each icon is centered in its half
+// and the knob sits in the active half with the same gap on each side.
 //
 .d-editor {
   .d-editor-button-bar .btn:focus-visible {
@@ -49,12 +59,53 @@
     pointer-events: none;
   }
 
+  .composer-toggle-switch {
+    --toggle-switch-width: 64px;
+    --toggle-switch-height: 32px;
+  }
+
   .composer-toggle-switch__slider {
+    box-sizing: border-box;
+    border: 1px solid var(--primary-300);
+    background: none;
     outline: none !important;
 
     &::before {
+      top: 2px;
+      left: 2px;
+      inline-size: calc(50% - 4px);
+      block-size: calc(100% - 4px);
+      background-color: var(--tertiary);
       box-shadow: none;
     }
+  }
+
+  .--markdown .composer-toggle-switch__slider::before {
+    transform: none;
+  }
+
+  .--rte .composer-toggle-switch__slider::before {
+    transform: translateX(calc(100% + 4px));
+  }
+
+  :is(.composer-toggle-switch__left-icon, .composer-toggle-switch__right-icon) {
+    z-index: 1;
+    inline-size: 50%;
+  }
+
+  .composer-toggle-switch__left-icon {
+    left: 0;
+  }
+
+  .composer-toggle-switch__right-icon {
+    right: 0;
+  }
+
+  :is(
+    .--markdown .composer-toggle-switch__left-icon,
+    .--rte .composer-toggle-switch__right-icon
+  ) {
+    color: var(--secondary);
   }
 
   .d-editor-button-bar {
