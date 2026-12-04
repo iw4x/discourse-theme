@@ -1,4 +1,4 @@
-// Search page.
+// Search.
 //
 // The tabs above the results pick what to search for, and they are a
 // few pixels short of 44px. We give them the minimum height (see
@@ -10,6 +10,15 @@
 // Under each result's title sits its category's badge, close
 // enough for the two areas to overlap. We move the badge down far
 // enough for them to sit one above the other.
+//
+// Core shows that a search field has the focus on the box around it,
+// which also holds the search icon and the button that opens the
+// advanced search. Our ring (see focus.scss) added a second one on the
+// field itself. So we keep the ring on the box alone, and only while
+// the field has the focus. The panel with the search's suggestions
+// sits right under the box and covers the bottom side of any ring
+// outside it, so we draw this ring inside the box, the same as in the
+// composer (see composer.scss).
 //
 .nav-pills > li .search-types__type {
   min-block-size: 44px;
@@ -26,4 +35,20 @@
 .search-bar .clear-search {
   @include target-area;
   position: absolute;
+}
+
+:is(.search-menu, .search-menu-container) .search-input {
+  &:focus-within {
+    border: var(--d-input-border);
+    outline: none;
+  }
+
+  &:has(.search-term__input:focus-visible) {
+    outline: 3px solid var(--tertiary) !important;
+    outline-offset: -3px !important;
+  }
+
+  .search-term__input:focus-visible {
+    outline: none !important;
+  }
 }
