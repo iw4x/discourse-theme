@@ -17,7 +17,15 @@
   --d-input-focused-color: var(--tertiary);
 }
 
+// The ring paints with its element, and an element that comes later in
+// the page paints over it. In the header, for example, the user's
+// button covered the menu button's ring on its right while the pointer
+// rested on the user's button. So we also lift the element with the
+// focus above its neighbors. Note that z-index only applies to a
+// positioned element, which most controls in core are.
+//
 :focus-visible {
+  z-index: 1;
   outline: 3px solid var(--tertiary) !important;
   outline-offset: 3px !important;
 }
