@@ -57,6 +57,14 @@
   .search-term__input:focus-visible {
     outline: none !important;
   }
+
+  // The buttons in the box sit against its sides, so a ring outside
+  // them would cross the box's border. We draw their ring inside them.
+  //
+  :is(.btn, a):focus-visible {
+    outline: none !important;
+    box-shadow: inset 0 0 0 3px var(--tertiary);
+  }
 }
 
 // Core slides the panel with the suggestions down into place from
