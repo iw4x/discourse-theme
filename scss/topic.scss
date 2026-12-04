@@ -97,3 +97,47 @@
   @include target-area;
   z-index: 1;
 }
+
+// Private messages.
+//
+// Core draws each post in a message as a bordered box and pulls the box
+// left by its padding, so that the box starts a little way into the
+// avatar's column. The amount is a spacing step, and with our 6px step
+// (see space.scss) the box starts 15px into the avatar's column, where
+// it lines up with nothing. The topic map and the footer buttons below
+// are moved in by other amounts, which gives the page three left
+// edges.
+//
+// So we put all of them on the avatar's left edge, which the title
+// above already uses. The post's text stays where it was, since the
+// box's padding grows by what the margin takes, and it lines up with
+// the author's name above the box. The topic map gets the same width
+// and the same indent for its contents, so that the two boxes share
+// both edges and their text starts at the same column.
+//
+// Note that core only does this from its sm breakpoint up (40rem). On a
+// phone the boxes span the screen, and we leave them alone there.
+//
+@media (width >= 40rem) {
+  .archetype-private_message {
+    .regular.contents {
+      margin-inline-start: calc(-1 * var(--topic-avatar-width));
+      padding-inline-start: var(--topic-avatar-width);
+    }
+
+    .topic-map {
+      margin-inline-start: 0;
+      padding-inline-start: calc(
+        var(--topic-avatar-width) + var(--topic-body-width-padding)
+      );
+      max-inline-size: calc(
+        var(--topic-avatar-width) + var(--topic-body-width) +
+          var(--topic-body-width-padding) * 2
+      );
+    }
+
+    #topic-footer-buttons {
+      padding-inline-start: 0;
+    }
+  }
+}
