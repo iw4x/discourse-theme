@@ -220,9 +220,11 @@
   }
 
   // On the emails tab core puts every setting in one group, under a
-  // label (Email) that names the tab again, and the first group on the
-  // notifications tab holds two settings the same way. Each setting
-  // sits in core's controls, where a label comes before the control. We
+  // label (Email) that names the tab again. The first group on the
+  // notifications tab holds two settings the same way, and the last
+  // group on the interface tab (Other) holds most of that tab's
+  // settings. Each setting sits in core's controls, where a label (when
+  // the control is not a checkbox) comes before the control. We
   // lay such a group out as if its controls were the form's rows, so
   // that our sections can split them (see preferences.gjs) and each one
   // reads like a row on the other tabs. Core adds a line of
@@ -231,7 +233,7 @@
   // after the button that saves the page and space them apart, so we
   // undo both.
   //
-  > .control-group:is(.pref-email-settings, .notifications) {
+  > .control-group:is(.pref-email-settings, .notifications, .other) {
     display: contents;
 
     > .control-label {
@@ -409,6 +411,67 @@
     > .select-kit {
       margin-block-start: var(--space-2);
     }
+  }
+
+  // Core draws the color mode as a group with a legend, whose dropdown
+  // sits under a second label (Mode). A fieldset draws its legend on
+  // its top border, outside the row's padding. A floated legend leaves
+  // that place and lays out as the group's first item, so the color
+  // mode reads like any other row. Our legend already names the
+  // dropdown, so we hide the second label. A fieldset is at least as
+  // wide as its content by default, and so are the controls around the
+  // dropdown. At 400% zoom that runs past the page (WCAG 1.4.10), so we
+  // let them shrink.
+  //
+  > .control-group.color-scheme {
+    min-inline-size: 0;
+
+    > legend.control-label {
+      float: inline-start;
+      inline-size: 100%;
+      padding: 0;
+      line-height: 1.5;
+    }
+
+    .interface-color-mode > .instructions {
+      display: none;
+    }
+
+    > .controls,
+    .interface-color-mode,
+    .interface-color-mode > .controls {
+      min-inline-size: 0;
+    }
+
+    .interface-color-mode,
+    .interface-color-mode > .controls {
+      margin: 0;
+    }
+  }
+
+  // The button that shows the tips again follows the controls of the
+  // checkbox that skips the tips, outside any row. We keep room for the
+  // button where the checkbox's row ends and pull the button up into
+  // that room, so that the two read as one row. The button sits outside
+  // the row's border, so its margin counts that border too. The box
+  // then stays next to its label's line, which the row's center no
+  // longer marks.
+  //
+  .controls.pref-new-user-tips:has(+ .pref-reset-seen-user-tips) {
+    padding-block-end: calc(var(--space-4) + var(--space-2) + 44px);
+
+    > label.checkbox-label:only-of-type input[type="checkbox"] {
+      inset-block-start: calc(var(--space-4) + 0.5lh);
+    }
+  }
+
+  .controls.pref-new-user-tips + .pref-reset-seen-user-tips {
+    align-self: flex-start;
+    order: 0;
+    block-size: 44px;
+    margin: calc(-1 * (var(--space-4) + 44px)) 0 var(--space-4)
+      calc(var(--preferences-panel-inset) + 1px);
+    white-space: nowrap;
   }
 
   // Plugins add their settings to the notifications tab inside an

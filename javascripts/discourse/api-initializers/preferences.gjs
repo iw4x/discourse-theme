@@ -64,6 +64,7 @@ export default apiInitializer((api) => {
   const previous = `.select-kit:not(${messages}, ${replies})`;
   const outlet = "span:has(> .user-preferences-notifications-outlet)";
   const tracking = ".user-preferences__tracking-categories-tags-wrapper > div";
+  const other = ".control-group.other";
 
   const tabs = {
     account: [
@@ -139,6 +140,31 @@ export default apiInitializer((api) => {
       ["ignored", [".control-group.user-ignore"]],
       ["muted", [".control-group.user-mute"]],
       ["messages", [".control-group.private-messages"], { described: false }],
+    ],
+    interface: [
+      [
+        "appearance",
+        [".control-group.color-scheme", ".control-group.text-size"],
+        { described: false },
+      ],
+      [
+        "language",
+        [".control-group.pref-locale", ".control-group.home"],
+        { described: false },
+      ],
+      [
+        "reading",
+        [`${other} > .controls.pref-external-links`],
+        { described: false },
+      ],
+      [
+        "bookmarks",
+        [
+          `${other} > .controls.pref-bookmark-after-notification`,
+          `${other} > .controls.pref-new-user-tips`,
+        ],
+        { described: false },
+      ],
     ],
     notifications: [
       [
@@ -275,6 +301,9 @@ export default apiInitializer((api) => {
         anchor.parentElement.className.match(/tracking-controls__(\S+)/)?.[1],
       instructions,
     ],
+    [".color-scheme > .control-label", "summary", "color_mode"],
+    [".control-group.home > .control-label", "summary", "home"],
+    [".pref-send-shortcut > label", "summary", "send_shortcut"],
     [
       ".user-allow-pm > .tracking-controls > label",
       "summary",
