@@ -52,13 +52,17 @@ export default apiInitializer((api) => {
   // children. Most rows are core's groups, which carry a class that
   // names them, but the featured topic's group is only known by its
   // button. On the emails tab core puts every setting in one group, so
-  // there the rows are the group's controls. A section whose heading
-  // says enough is marked to go without a description.
+  // there the rows are the group's controls, and the first group on the
+  // notifications tab holds two settings the same way. Plugins add
+  // their settings to the notifications tab inside an outlet, which we
+  // reach through the outlet's wrapper. A section whose heading says
+  // enough is marked to go without a description.
   //
   const email = ".control-group.pref-email-settings > .controls";
   const messages = "#user-email-messages-level";
   const replies = "#user-email-level";
   const previous = `.select-kit:not(${messages}, ${replies})`;
+  const outlet = "span:has(> .user-preferences-notifications-outlet)";
 
   const tabs = {
     account: [
@@ -107,6 +111,32 @@ export default apiInitializer((api) => {
       [
         "include",
         [`${email}:has(> ${previous})`, `${email}:has(> .checkbox-label)`],
+        { described: false },
+      ],
+    ],
+    notifications: [
+      [
+        "activity",
+        [".control-group.notifications > .controls"],
+        { described: false },
+      ],
+      ["live", [".control-group.desktop-notifications"]],
+      [
+        "upcoming",
+        [".control-group.upcoming-changes"],
+        { described: false },
+      ],
+      [
+        "schedule",
+        [".control-group.notification-schedule"],
+        { described: false },
+      ],
+      [
+        "other",
+        [
+          `${outlet} > .remind-assigns-frequency > div > .controls`,
+          `${outlet} > .control-group.solved-notifications`,
+        ],
         { described: false },
       ],
     ],
@@ -193,6 +223,8 @@ export default apiInitializer((api) => {
       () => ({ count: settings()?.email_time_window_mins ?? 10 }),
     ],
     [`${email} > label:has(+ ${previous})`, "summary", "previous_replies"],
+    [".notification-schedule .checkbox-label", "input", "schedule"],
+    [".solved-notifications .checkbox-label", "input", "solved"],
   ];
 
   // A field whose value takes a set form shows that form until the

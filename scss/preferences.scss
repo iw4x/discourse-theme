@@ -47,6 +47,55 @@
   white-space: nowrap;
 }
 
+// Draws core's bare controls as a panel row, the same as a group: the
+// label, then the hint, then the control.
+//
+@mixin controls-row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: var(--space-4) var(--preferences-panel-inset);
+  border: 1px solid var(--content-border-color);
+  border-block-start: none;
+
+  > label:not(.checkbox-label) {
+    order: 1;
+    margin: 0;
+    font-size: var(--font-0);
+    font-weight: bold;
+    line-height: 1.5;
+  }
+
+  > .instructions:not(.preferences-hint) {
+    display: none;
+  }
+
+  > .preferences-hint {
+    order: 2;
+    margin: 0.125rem 0 0;
+    max-inline-size: 60ch;
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+
+  > .select-kit {
+    order: 3;
+    margin-block-start: var(--space-2);
+  }
+
+  &:has(> label.checkbox-label:only-of-type) {
+    padding-inline-start: calc(
+      var(--preferences-panel-inset) + 1.25rem + var(--space-2)
+    );
+
+    input[type="checkbox"] {
+      inset-inline-start: var(--preferences-panel-inset);
+    }
+  }
+}
+
 .user-preferences .form-vertical.preferences-panels {
   --preferences-panel-inset: clamp(var(--space-2), 4%, var(--space-5));
   display: flex;
@@ -134,7 +183,8 @@
   // the label and a wider one above the control. A row without a
   // visible label starts with its control at the row's top.
   //
-  > .control-group {
+  > .control-group,
+  > span > .control-group {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -170,16 +220,18 @@
   }
 
   // On the emails tab core puts every setting in one group, under a
-  // label (Email) that names the tab again. Each setting sits in core's
-  // controls, where a label comes before the control. We lay the group
-  // out as if its controls were the form's rows, so that our sections
-  // can split them (see preferences.gjs) and each one reads like a row
-  // on the other tabs. Core adds a line of instructions to one of them,
-  // which repeats what our hint says, so we hide it. The rules for a
-  // group's children would order these rows after the button that
-  // saves the page and space them apart, so we undo both.
+  // label (Email) that names the tab again, and the first group on the
+  // notifications tab holds two settings the same way. Each setting
+  // sits in core's controls, where a label comes before the control. We
+  // lay such a group out as if its controls were the form's rows, so
+  // that our sections can split them (see preferences.gjs) and each one
+  // reads like a row on the other tabs. Core adds a line of
+  // instructions to one of them, which repeats what our hint says, so
+  // we hide it. The rules for a group's children would order these rows
+  // after the button that saves the page and space them apart, so we
+  // undo both.
   //
-  > .control-group.pref-email-settings {
+  > .control-group:is(.pref-email-settings, .notifications) {
     display: contents;
 
     > .control-label {
@@ -195,50 +247,115 @@
     }
 
     > .controls {
-      margin: 0;
+      @include controls-row;
+    }
+  }
+
+  // Plugins add their settings to the notifications tab inside an
+  // outlet, which core wraps in a span. We lay the wrappers out the
+  // same way, so that the settings in them become the form's rows. A
+  // plugin's setting that sits in bare controls gets the row's look as
+  // well.
+  //
+  > span:has(> .user-preferences-notifications-outlet),
+  .user-preferences-notifications-outlet,
+  .user-preferences-notifications-outlet > div {
+    display: contents;
+  }
+
+  .user-preferences-notifications-outlet > div > .controls {
+    @include controls-row;
+  }
+
+  // Some groups fill a section alone, so their labels would only repeat
+  // the section's heading. The push notifications group keeps a second
+  // label that core hides from view and that names the setting itself
+  // (Push notifications). We show that one where the first stood.
+  //
+  > .control-group:is(
+      .upcoming-changes,
+      .notification-schedule,
+      .desktop-notifications
+    ),
+  > span > .control-group.solved-notifications {
+    > .control-label {
+      @include visually-hidden;
+    }
+
+    > .control-label + * {
+      margin-block-start: 0;
+    }
+  }
+
+  // Once the custom schedule is on, core lists the days in a table,
+  // with two dropdowns on each row that take the field's full width.
+  // The table then runs past the panel's edge, and at 400% zoom past
+  // the page's (WCAG 1.4.10). We draw each day as a row that wraps: the
+  // day's name in a fixed column, then the hours in narrower dropdowns.
+  // Core also repeats our hint above the table, so we hide that line.
+  //
+  .notification-schedule {
+    > .instruction {
+      display: none;
+    }
+
+    .notification-schedule-table {
+      display: block;
+      inline-size: 100%;
+      margin-block-start: var(--space-2);
+      border: none;
+    }
+
+    .notification-schedule-tbody {
+      display: flex;
       flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: stretch;
-      gap: 0;
-      padding: var(--space-4) var(--preferences-panel-inset);
-      border: 1px solid var(--content-border-color);
-      border-block-start: none;
-
-      > label:not(.checkbox-label) {
-        order: 1;
-        margin: 0;
-        font-size: var(--font-0);
-        font-weight: bold;
-        line-height: 1.5;
-      }
-
-      > .instructions:not(.preferences-hint) {
-        display: none;
-      }
-
-      > .preferences-hint {
-        order: 2;
-        margin: 0.125rem 0 0;
-        max-inline-size: 60ch;
-        color: var(--primary-medium);
-        font-size: var(--font-down-1);
-      }
-
-      > .select-kit {
-        order: 3;
-        margin-block-start: var(--space-2);
-      }
+      gap: var(--space-2);
+      border: none;
     }
 
-    > .controls:has(> label.checkbox-label:only-of-type) {
-      padding-inline-start: calc(
-        var(--preferences-panel-inset) + 1.25rem + var(--space-2)
-      );
-
-      input[type="checkbox"] {
-        inset-inline-start: var(--preferences-panel-inset);
-      }
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      border: none;
     }
+
+    .notification-schedule-tbody .day > td {
+      padding: 0;
+      border: none;
+    }
+
+    .day-label {
+      flex: 0 0 8rem;
+    }
+
+    .select-kit.combo-box {
+      inline-size: 12rem;
+      max-inline-size: 100%;
+    }
+  }
+
+  // Core also leaves an empty wrapper after the push notifications
+  // dropdown, which would add a gap under it.
+  //
+  > .control-group.desktop-notifications > span:not(:has(*)) {
+    display: none;
+  }
+
+  > .control-group.desktop-notifications > label.sr-only {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: normal;
+    order: 1;
+    margin: 0;
+    font-size: var(--font-0);
+    font-weight: bold;
+    line-height: 1.5;
   }
 
   // The export stands alone, so it opens a separate panel with its

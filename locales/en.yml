@@ -83,6 +83,23 @@ en:
           one: "When you are quoted, replied to or mentioned, and for new activity in what you watch. Away means we have not seen you in the last minute."
           other: "When you are quoted, replied to or mentioned, and for new activity in what you watch. Away means we have not seen you in the last %{count} minutes."
         previous_replies: "Add the earlier replies of the topic at the bottom of each email."
+    notifications:
+      title: "Notifications"
+      description: "What the forum tells you about and how it reaches you."
+      activity:
+        title: "Activity on your posts"
+      live:
+        title: "Live notifications"
+        description: "Sent to this browser while the forum is closed."
+      upcoming:
+        title: "Upcoming changes"
+      schedule:
+        title: "Schedule"
+      other:
+        title: "Other"
+      hints:
+        schedule: "Notifications arrive only during the hours you choose."
+        solved: "Only in categories that allow solutions."
   device_actions: "Actions for %{device}"
   email_actions: "Actions for %{email}"
   schedule_start: "%{day} start"
