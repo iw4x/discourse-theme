@@ -34,6 +34,11 @@
 // switch between the editors, inside our ring around the button,
 // whenever any element around it has the focus. We drop it.
 //
+// The switch's slider is as wide as the button that holds it and
+// paints over a ring's sides when the ring is inside the button. So
+// the switch keeps our ring outside, and we pad the strip's start edge,
+// where the switch sits, far enough for that ring to fit.
+//
 // The switch between the editors marks the active editor with a knob
 // that casts a faint glow in the accent color. We drop the glow and
 // keep the knob flat, the same as every other edge in the theme.
@@ -85,7 +90,12 @@ body:not(.has-sidebar-page) #reply-control:not(.fullscreen).hide-preview {
   }
 
   .d-editor-button-bar {
+    padding-inline-start: 6px;
     scroll-padding-inline: 44px;
+  }
+
+  .composer-toggle-switch:focus-visible {
+    outline-offset: 3px !important;
   }
 
   .d-editor-button-bar__scroll-btn {
