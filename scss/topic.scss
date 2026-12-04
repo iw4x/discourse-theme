@@ -173,6 +173,23 @@
   .container.posts {
     margin-block-end: var(--space-2);
   }
+
+  // Core spaces each row of buttons by a different amount: 6px between
+  // the post's buttons (none at all on a phone), 9px between the footer
+  // buttons (13.5px on a phone) and 12px between the participants. We
+  // use the participants' spacing step for all of them, so that the
+  // distance between two targets reads the same everywhere on the page.
+  // The footer's rows get the same step between them.
+  //
+  // Note that core sets the footer's spacing with selectors that start
+  // with its id, and ours have to start with it as well.
+  //
+  .post-controls .actions,
+  #topic-footer-buttons,
+  #topic-footer-buttons .topic-footer-main-buttons,
+  #topic-footer-buttons .topic-footer-main-buttons__actions {
+    gap: var(--space-2);
+  }
 }
 
 // On a phone core floats the avatar next to the name and lets the post
