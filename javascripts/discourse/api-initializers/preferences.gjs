@@ -47,36 +47,68 @@ import { i18n } from "discourse-i18n";
 // give it a label (WCAG 2.4.4 and 2.5.3).
 //
 export default apiInitializer((api) => {
-  // Each tab lists its sections and each section the groups that it
-  // holds, by a selector that matches the group among the form's
-  // children. Most groups carry a class that names them, but the
-  // featured topic's group is only known by its button. A section whose
-  // heading says enough is marked to go without a description.
+  // Each tab lists its sections and each section the rows that it
+  // holds, by a selector that matches the row among the form's
+  // children. Most rows are core's groups, which carry a class that
+  // names them, but the featured topic's group is only known by its
+  // button. On the emails tab core puts every setting in one group, so
+  // there the rows are the group's controls. A section whose heading
+  // says enough is marked to go without a description.
   //
+  const email = ".control-group.pref-email-settings > .controls";
+  const messages = "#user-email-messages-level";
+  const replies = "#user-email-level";
+  const previous = `.select-kit:not(${messages}, ${replies})`;
+
   const tabs = {
     account: [
-      ["identity", [".pref-username"]],
-      ["sign_in", [".pref-email"]],
-      ["linked_accounts", [".pref-associated-accounts"]],
+      ["identity", [".control-group.pref-username"]],
+      ["sign_in", [".control-group.pref-email"]],
+      ["linked_accounts", [".control-group.pref-associated-accounts"]],
       [
         "shown_with_name",
-        [".pref-title", ".pref-user-status", ".pref-primary-group"],
+        [
+          ".control-group.pref-title",
+          ".control-group.pref-user-status",
+          ".control-group.pref-primary-group",
+        ],
       ],
     ],
     security: [
-      ["password", [".pref-password"]],
-      ["passkeys", [".pref-passkeys"]],
-      ["second_factor", [".pref-second-factor"]],
-      ["devices", [".pref-auth-tokens"]],
+      ["password", [".control-group.pref-password"]],
+      ["passkeys", [".control-group.pref-passkeys"]],
+      ["second_factor", [".control-group.pref-second-factor"]],
+      ["devices", [".control-group.pref-auth-tokens"]],
     ],
     profile: [
-      ["visibility", [".user-hide-profile"], { described: false }],
+      [
+        "visibility",
+        [".control-group.user-hide-profile"],
+        { described: false },
+      ],
       [
         "about",
-        [".pref-bio", ".pref-timezone", ".pref-location", ".pref-website"],
+        [
+          ".control-group.pref-bio",
+          ".control-group.pref-timezone",
+          ".control-group.pref-location",
+          ".control-group.pref-website",
+        ],
       ],
-      ["images", [".pref-profile-bg"], { described: false }],
-      ["featured", [":has(.feature-topic-on-profile-btn)"]],
+      ["images", [".control-group.pref-profile-bg"], { described: false }],
+      ["featured", [".control-group:has(.feature-topic-on-profile-btn)"]],
+    ],
+    emails: [
+      [
+        "when",
+        [`${email}:has(> ${messages})`, `${email}:has(> ${replies})`],
+        { described: false },
+      ],
+      [
+        "include",
+        [`${email}:has(> ${previous})`, `${email}:has(> .checkbox-label)`],
+        { described: false },
+      ],
     ],
   };
 
@@ -144,12 +176,23 @@ export default apiInitializer((api) => {
 
   // Some settings come without a line that says what they do, and core
   // offers no way to add one. Each hint names the element that it goes
-  // after, the control that it describes and its text.
+  // after, the control that it describes and its text. A hint whose
+  // text quotes a value from the site's settings also names that value.
   //
+  const settings = () => api.container.lookup("service:site-settings");
+
   const hints = [
     [".user-hide-profile .checkbox-label", "input", "hide_profile"],
     [".pref-bio > .control-label", "textarea", "bio"],
     [".pref-location > .control-label", "input", "location"],
+    [`${email} > label:has(+ ${messages})`, "summary", "messages"],
+    [
+      `${email} > label:has(+ ${replies})`,
+      "summary",
+      "replies",
+      () => ({ count: settings()?.email_time_window_mins ?? 10 }),
+    ],
+    [`${email} > label:has(+ ${previous})`, "summary", "previous_replies"],
   ];
 
   // A field whose value takes a set form shows that form until the
@@ -360,7 +403,7 @@ export default apiInitializer((api) => {
       form &&
       Object.keys(tabs).find((t) =>
         tabs[t].some(([, groups]) =>
-          groups.some((g) => form.querySelector(`:scope > .control-group${g}`))
+          groups.some((g) => form.querySelector(`:scope > ${g}`))
         )
       );
 
@@ -394,7 +437,7 @@ export default apiInitializer((api) => {
 
     for (const [key, groups, { described = true } = {}] of tabs[tab]) {
       const first = groups
-        .map((g) => form.querySelector(`:scope > .control-group${g}`))
+        .map((g) => form.querySelector(`:scope > ${g}`))
         .find(Boolean);
 
       if (
@@ -424,7 +467,7 @@ export default apiInitializer((api) => {
       }
     }
 
-    for (const [selector, control, key] of hints) {
+    for (const [selector, control, key, values = () => ({})] of hints) {
       const anchor = form.querySelector(selector);
       const id = `preferences-hint-${key}`;
 
@@ -437,7 +480,7 @@ export default apiInitializer((api) => {
           tab,
           "div",
           "instructions preferences-hint",
-          i18n(themePrefix(`preferences.${tab}.hints.${key}`))
+          i18n(themePrefix(`preferences.${tab}.hints.${key}`), values())
         );
 
         hint.id = id;
@@ -447,7 +490,9 @@ export default apiInitializer((api) => {
       // The control can render after its label (the bio's editor does),
       // so we tie the hint to it on whichever pass finds it.
       //
-      const target = anchor.closest(".control-group").querySelector(control);
+      const target = anchor
+        .closest(".controls, .control-group")
+        .querySelector(control);
       const ids = target?.getAttribute("aria-describedby")?.split(" ") ?? [];
 
       if (target && !ids.includes(id)) {

@@ -112,7 +112,7 @@
     display: none;
   }
 
-  > .preferences-section {
+  .preferences-section {
     margin-block-start: var(--space-8);
     padding: var(--space-4) var(--preferences-panel-inset);
     border: 1px solid var(--content-border-color);
@@ -166,6 +166,78 @@
 
     > :first-child:not(.control-label, .instructions) {
       margin-block-start: 0;
+    }
+  }
+
+  // On the emails tab core puts every setting in one group, under a
+  // label (Email) that names the tab again. Each setting sits in core's
+  // controls, where a label comes before the control. We lay the group
+  // out as if its controls were the form's rows, so that our sections
+  // can split them (see preferences.gjs) and each one reads like a row
+  // on the other tabs. Core adds a line of instructions to one of them,
+  // which repeats what our hint says, so we hide it. The rules for a
+  // group's children would order these rows after the button that
+  // saves the page and space them apart, so we undo both.
+  //
+  > .control-group.pref-email-settings {
+    display: contents;
+
+    > .control-label {
+      @include visually-hidden;
+    }
+
+    > :is(.controls, .preferences-section) {
+      order: 0;
+    }
+
+    > .preferences-section {
+      margin-block: var(--space-8) 0;
+    }
+
+    > .controls {
+      margin: 0;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 0;
+      padding: var(--space-4) var(--preferences-panel-inset);
+      border: 1px solid var(--content-border-color);
+      border-block-start: none;
+
+      > label:not(.checkbox-label) {
+        order: 1;
+        margin: 0;
+        font-size: var(--font-0);
+        font-weight: bold;
+        line-height: 1.5;
+      }
+
+      > .instructions:not(.preferences-hint) {
+        display: none;
+      }
+
+      > .preferences-hint {
+        order: 2;
+        margin: 0.125rem 0 0;
+        max-inline-size: 60ch;
+        color: var(--primary-medium);
+        font-size: var(--font-down-1);
+      }
+
+      > .select-kit {
+        order: 3;
+        margin-block-start: var(--space-2);
+      }
+    }
+
+    > .controls:has(> label.checkbox-label:only-of-type) {
+      padding-inline-start: calc(
+        var(--preferences-panel-inset) + 1.25rem + var(--space-2)
+      );
+
+      input[type="checkbox"] {
+        inset-inline-start: var(--preferences-panel-inset);
+      }
     }
   }
 
