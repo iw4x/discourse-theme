@@ -10,6 +10,14 @@
 // height and stand it on the baseline, where it lines up like a
 // capital letter.
 //
+// Staff see a bar above the header that counts the user's deleted
+// posts, along with flags and warnings. Core draws the bar in inverted
+// colors, which in the dark scheme makes a white strip that outshines
+// everything else on the page. We draw it in the page's colors with a
+// border instead and underline its links, which then no longer stand
+// apart by color (1.4.1). We also give the links the minimum height
+// (see controls.scss) and square the counts.
+//
 // The summary lists the user's statistics as a run of numbers with
 // labels that wraps wherever the window ends, which leaves them in
 // ragged rows that are hard to scan. We set each statistic in a tile
@@ -38,6 +46,28 @@
 
   .user-profile-avatar img.avatar {
     display: block;
+  }
+}
+
+.user-main .staff-counters {
+  border: 1px solid var(--content-border-color);
+  background: none;
+  color: var(--primary);
+
+  a,
+  > div {
+    align-items: center;
+    color: var(--primary);
+  }
+
+  a {
+    min-block-size: 44px;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  :is(a, > div) span {
+    border-radius: 0;
   }
 }
 
