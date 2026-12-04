@@ -2,7 +2,9 @@
 //
 // Core uses one editor for posts and for the few fields that take
 // formatted text, such as the bio in the preferences. We draw its
-// toolbar the same way in each of them.
+// toolbar the same way in each of them. The redesigned composer moves
+// the toolbar into its footer, outside the editor, so there we find
+// the toolbar through the composer.
 //
 // The toolbar scrolls sideways when its buttons do not fit, and core
 // then shows an arrow at the end that has the scroll hidden. The arrow
@@ -41,7 +43,7 @@
 // size everything from its halves: each icon is centered in its half
 // and the knob sits in the active half with the same gap on each side.
 //
-.d-editor {
+:is(.d-editor, #reply-control) {
   .d-editor-button-bar .btn:focus-visible {
     outline-offset: -3px !important;
   }
