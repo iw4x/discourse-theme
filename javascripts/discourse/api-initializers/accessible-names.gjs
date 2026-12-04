@@ -241,6 +241,33 @@ export default apiInitializer((api) => {
     }
   };
 
+  // The fields that pick the categories and the tags on the tracking
+  // tab have no name, so with nothing picked they announce nothing
+  // (WCAG 4.1.2). Their names come from the content, which lists what
+  // is picked. We tie each field to the group's label (Categories) and
+  // the row's label (Watched) and keep the content after them, so that
+  // the name says what the field is and then what it holds.
+  //
+  const pickers = (root) => {
+    for (const s of root.querySelectorAll(
+      ".tracking-controls summary.multi-select-header[id]"
+    )) {
+      const parts = [
+        s.closest(".control-group")?.querySelector(":scope > .control-label"),
+        s.closest(".tracking-controls")?.querySelector(":scope > label"),
+      ];
+      const ids = parts.filter(Boolean).map((e, i) => {
+        e.id ||= `${s.id}-label-${i}`;
+        return e.id;
+      });
+      const value = [...ids, s.id].join(" ");
+
+      if (s.getAttribute("aria-labelledby") !== value) {
+        s.setAttribute("aria-labelledby", value);
+      }
+    }
+  };
+
   // Core marks the title of each search result as a heading by giving
   // its link the role of one. A link cannot take that role, so it stays
   // a link and the result has no heading. We move the role to the
@@ -258,6 +285,7 @@ export default apiInitializer((api) => {
   new MutationObserver(() => {
     name(document.body);
     repair(document.body);
+    pickers(document.body);
     headings(document.body);
   }).observe(document.body, {
     childList: true,
@@ -268,5 +296,6 @@ export default apiInitializer((api) => {
 
   name(document.body);
   repair(document.body);
+  pickers(document.body);
   headings(document.body);
 });
