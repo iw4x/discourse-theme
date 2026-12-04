@@ -55,3 +55,13 @@
     outline: none !important;
   }
 }
+
+// Core slides the panel with the suggestions down into place from
+// 10px higher. For the first frames the panel then covers the box's
+// lower edge and the ring on it. We keep the fade and drop the slide,
+// so that the panel appears where it stays. The results still slide
+// in the panel, which clips them to its edges.
+//
+.search-menu .search-menu-panel {
+  animation-name: fadein;
+}
