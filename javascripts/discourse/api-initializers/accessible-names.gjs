@@ -108,8 +108,10 @@ export default apiInitializer((api) => {
   // between the light and the dark scheme reads "Color mode, currently
   // [missing %{mode} value]" until the user picks a mode, which leaves
   // the default (auto) out. The button with the options for the sidebar
-  // categories shows the translation's key where its text belongs. We
-  // replace each with the text that it was meant to have.
+  // categories shows the translation's key where its text belongs. The
+  // button that edits the status in the preferences carries such a key
+  // as its name. We replace each with the text that it was meant to
+  // have.
   //
   // We find these by the broken text itself, so once core fixes them
   // the fix here stops applying. Core also renders these attributes
@@ -129,6 +131,11 @@ export default apiInitializer((api) => {
       '[title="[en.sidebar.sections.more_options.title]"]',
       ["title", "aria-label"],
       () => i18n(themePrefix("more_options")),
+    ],
+    [
+      '.pref-user-status [aria-label="[en.user_status.edit_status]"]',
+      ["aria-label"],
+      () => i18n(themePrefix("edit_status")),
     ],
   ];
 
