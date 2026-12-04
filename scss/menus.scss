@@ -15,6 +15,15 @@
 // that text. We underline the link, the same as links in posts (see
 // post.scss), so that it does not depend on color alone (1.4.1).
 //
+// The menu panels and the sidebar scroll their content, so they clip
+// whatever extends past their edges. Their rows also touch, and each
+// row paints over the bottom half of any ring around the row above.
+// Our ring (see focus.scss) sits outside the element, and in these
+// places only its parts that fell between rows remained, if any. The
+// column of tabs in the user's menu lost its ring altogether. So there
+// we draw the ring inside the element, the same as in the composer (see
+// composer.scss).
+//
 .sidebar-row {
   height: auto;
   min-block-size: 44px;
@@ -36,4 +45,8 @@
 .empty-state__body a {
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+
+:is(.menu-panel, .sidebar-wrapper) :focus-visible {
+  outline-offset: -3px !important;
 }
