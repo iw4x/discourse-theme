@@ -41,6 +41,10 @@ export default apiInitializer((api) => {
   // edit the avatar and the status in the preferences, show only an
   // icon.
   //
+  // The field for the user's bio in the preferences sits under a
+  // heading (About me) that is not tied to it. We name the field with
+  // the heading's text.
+  //
   // We add a name as soon as such a control appears. Note that core
   // never sets the attribute on these controls itself, so a later
   // render leaves our value alone.
@@ -80,6 +84,12 @@ export default apiInitializer((api) => {
     [
       ".pref-user-status button.pad-left",
       () => i18n("user_status.edit_status"),
+    ],
+    [
+      ".bio-composer textarea.d-editor-input",
+      (e) =>
+        e.closest(".control-group")?.querySelector(".control-label")
+          ?.textContent.trim() ?? i18n("user.bio"),
     ],
   ];
 
