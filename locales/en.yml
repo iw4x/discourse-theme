@@ -57,14 +57,17 @@ en:
       description: "What other members see on your profile and user card."
       visibility:
         title: "Visibility"
-        description: "Who can see your profile and your activity."
       about:
         title: "About you"
         description: "Shown on your profile and your user card. Dates and times on the forum show in your time zone."
       images:
         title: "Images"
-        description: "Pictures that frame your profile and your user card."
       featured:
         title: "Featured topic"
-        description: "A link to this topic appears on your profile and your user card."
+        description: "A link to this topic appears on your profile and user card."
+        none: "No topic is featured."
+      hints:
+        hide_profile: "Only staff can then see your profile and activity."
+        bio: "A few words about yourself. Markdown works here."
+        location: "Where you are, as broadly as you like."
   device_actions: "Actions for %{device}"

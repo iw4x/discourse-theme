@@ -50,7 +50,8 @@ export default apiInitializer((api) => {
   // Each tab lists its sections and each section the groups that it
   // holds, by a selector that matches the group among the form's
   // children. Most groups carry a class that names them, but the
-  // featured topic's group is only known by its button.
+  // featured topic's group is only known by its button. A section whose
+  // heading says enough is marked to go without a description.
   //
   const tabs = {
     account: [
@@ -69,12 +70,12 @@ export default apiInitializer((api) => {
       ["devices", [".pref-auth-tokens"]],
     ],
     profile: [
-      ["visibility", [".user-hide-profile"]],
+      ["visibility", [".user-hide-profile"], { described: false }],
       [
         "about",
         [".pref-bio", ".pref-timezone", ".pref-location", ".pref-website"],
       ],
-      ["images", [".pref-profile-bg"]],
+      ["images", [".pref-profile-bg"], { described: false }],
       ["featured", [":has(.feature-topic-on-profile-btn)"]],
     ],
   };
@@ -113,6 +114,14 @@ export default apiInitializer((api) => {
       () => "",
     ],
     [
+      ".control-group > div:has(> .feature-topic-on-profile-btn)",
+      () => "",
+      () =>
+        user()?.featured_topic
+          ? ""
+          : i18n(themePrefix("preferences.profile.featured.none")),
+    ],
+    [
       ".pref-second-factor > .controls",
       () =>
         i18n(
@@ -132,6 +141,21 @@ export default apiInitializer((api) => {
         ),
     ],
   ];
+
+  // Some settings come without a line that says what they do, and core
+  // offers no way to add one. Each hint names the element that it goes
+  // after, the control that it describes and its text.
+  //
+  const hints = [
+    [".user-hide-profile .checkbox-label", "input", "hide_profile"],
+    [".pref-bio > .control-label", "textarea", "bio"],
+    [".pref-location > .control-label", "input", "location"],
+  ];
+
+  // A field whose value takes a set form shows that form until the
+  // user types.
+  //
+  const placeholders = [["#edit-website", "https://"]];
 
   const labels = [
     [
@@ -153,7 +177,7 @@ export default apiInitializer((api) => {
     return e;
   };
 
-  const heading = (tab, key) => {
+  const heading = (tab, key, described) => {
     const section = element(tab, "div", "preferences-section");
 
     section.dataset.section = key;
@@ -163,14 +187,20 @@ export default apiInitializer((api) => {
         "h2",
         "",
         i18n(themePrefix(`preferences.${tab}.${key}.title`))
-      ),
-      element(
-        tab,
-        "p",
-        "",
-        i18n(themePrefix(`preferences.${tab}.${key}.description`))
       )
     );
+
+    if (described) {
+      section.append(
+        element(
+          tab,
+          "p",
+          "",
+          i18n(themePrefix(`preferences.${tab}.${key}.description`))
+        )
+      );
+    }
+
     return section;
   };
 
@@ -362,7 +392,7 @@ export default apiInitializer((api) => {
       form.prepend(title(tab));
     }
 
-    for (const [key, groups] of tabs[tab]) {
+    for (const [key, groups, { described = true } = {}] of tabs[tab]) {
       const first = groups
         .map((g) => form.querySelector(`:scope > .control-group${g}`))
         .find(Boolean);
@@ -372,7 +402,7 @@ export default apiInitializer((api) => {
         !first.previousElementSibling?.matches(`[data-section="${key}"]`)
       ) {
         form.querySelector(`[data-section="${key}"]`)?.remove();
-        first.before(heading(tab, key));
+        first.before(heading(tab, key, described));
       }
     }
 
@@ -391,6 +421,45 @@ export default apiInitializer((api) => {
 
         set(text.firstChild, "textContent", rowTitle(form));
         set(text.lastChild, "textContent", rowDescription(form));
+      }
+    }
+
+    for (const [selector, control, key] of hints) {
+      const anchor = form.querySelector(selector);
+      const id = `preferences-hint-${key}`;
+
+      if (!anchor) {
+        continue;
+      }
+
+      if (!anchor.nextElementSibling?.matches(`#${id}`)) {
+        const hint = element(
+          tab,
+          "div",
+          "instructions preferences-hint",
+          i18n(themePrefix(`preferences.${tab}.hints.${key}`))
+        );
+
+        hint.id = id;
+        anchor.after(hint);
+      }
+
+      // The control can render after its label (the bio's editor does),
+      // so we tie the hint to it on whichever pass finds it.
+      //
+      const target = anchor.closest(".control-group").querySelector(control);
+      const ids = target?.getAttribute("aria-describedby")?.split(" ") ?? [];
+
+      if (target && !ids.includes(id)) {
+        target.setAttribute("aria-describedby", [...ids, id].join(" "));
+      }
+    }
+
+    for (const [selector, text] of placeholders) {
+      const input = form.querySelector(selector);
+
+      if (input && !input.placeholder) {
+        input.placeholder = text;
       }
     }
 
