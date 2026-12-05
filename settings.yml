@@ -1,2 +1,6 @@
 example_setting:
   default: true
+hero_enabled:
+  default: true
+hero_origin:
+  default: "https://iw4x.io/hero/"

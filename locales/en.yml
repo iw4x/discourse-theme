@@ -3,6 +3,8 @@ en:
     description: "TODO"
     settings:
       example_setting: "A description of a setting."
+      hero_enabled: "Draw a multiplayer map from the website behind the welcome banner."
+      hero_origin: "Where the map scene comes from: the website's hero directory, ending with a slash. It must send Access-Control-Allow-Origin for this forum."
   post_edits:
     one: "%{count} edit, post edit history"
     other: "%{count} edits, post edit history"

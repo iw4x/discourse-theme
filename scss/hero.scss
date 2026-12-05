@@ -1,0 +1,95 @@
+// file      : scss/hero.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Map scene behind the welcome banner (see lib/hero-scene.js).
+//
+// We leave the banner's layout to core and only lay the scene under it.
+// That crops the website's picture to the banner's height, which seems
+// a fair price for a page that doesn't move.
+//
+// The scene's element lies at z-index -1 in the page's stacking
+// context, behind everything that follows it. That only holds while the
+// elements around it stay out of stacking contexts (with isolation,
+// say). The element would then paint above content that core doesn't
+// position, such as the toolbar under the banner.
+//
+// The element ends 24px above the wrap's bottom edge, so that the scene
+// has faded out before the toolbar starts, with a little room to spare.
+// It fades in once the script has drawn the first frame (data-ready).
+//
+.iw4x-hero {
+  position: absolute;
+  inset-block: 0 var(--space-4); // The script moves the top edge.
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease-out;
+
+  &[data-ready] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  > canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  // The two washes are the website's (see its site.css): a pool behind
+  // the text and a fade into the page, both mixed in oklab.
+  //
+  // The fade has to stay straight. The browser keeps a wash's opacity
+  // in 8 bits, and so it changes in steps. Over the roughly 130px that
+  // the fade gets here, the steps come less than a pixel apart, which
+  // the eye doesn't pick out. An eased fade that creeps up on full
+  // strength stretches a step over many rows, and those show as bands.
+  //
+  // We make the pool's center a little darker than the website does
+  // (66% against 60%), for some margin behind the title. With that, the
+  // worst that we measured in the dark scheme is 5.4:1 against the
+  // brightest pixel behind the title, where AAA asks 4.5:1 for text
+  // that large. Note that we took one random frame per map, so another
+  // frame could well come out a little brighter.
+  //
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  &::before {
+    background: radial-gradient(
+      at 50% 42% in oklab,
+      color-mix(in oklab, var(--secondary) 66%, transparent),
+      color-mix(in oklab, var(--secondary) 15%, transparent) 65%,
+      transparent
+    );
+  }
+
+  &::after {
+    background: linear-gradient(
+      to bottom in oklab,
+      color-mix(in oklab, var(--secondary) 40%, transparent),
+      color-mix(in oklab, var(--secondary) 15%, transparent) 45%,
+      var(--secondary)
+    );
+  }
+}
+
+// In print and in forced colors mode the scene would only get in the
+// reader's way.
+//
+@media print, (forced-colors: active) {
+  .iw4x-hero {
+    display: none;
+  }
+}
