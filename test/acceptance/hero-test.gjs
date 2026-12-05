@@ -69,6 +69,7 @@ acceptance("iw4x | hero", function (needs) {
 
     assert.dom(".welcome-banner .iw4x-hero").exists();
     assert.dom(".iw4x-hero").hasAttribute("aria-hidden", "true");
+    assert.dom(document.body).hasClass("iw4x-hero--enabled");
 
     await ready();
 
@@ -88,6 +89,7 @@ acceptance("iw4x | hero", function (needs) {
 
     assert.dom(".welcome-banner").exists();
     assert.dom(".iw4x-hero").doesNotExist();
+    assert.dom(document.body).doesNotHaveClass("iw4x-hero--enabled");
     assert.true(loader.importScene.notCalled);
   });
 

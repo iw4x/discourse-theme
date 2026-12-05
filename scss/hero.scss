@@ -3,10 +3,33 @@
 
 // Map scene behind the welcome banner (see lib/hero-scene.js).
 //
-// We leave the banner's layout to core and only lay the scene under it.
-// That crops the website's picture to the banner's height, which seems
-// a fair price for a page that doesn't move.
+// The scene needs more height than core gives the banner, so we raise
+// the padding above the title to 108px and the padding below the search
+// field to 192px (core has 36px and 72px). We do that through core's
+// padding variables, and only from its sm breakpoint (40rem) up, since
+// core hides the banner below it. The main outlet's top padding goes
+// into the wrap as well, so that the banner starts right under the
+// header.
 //
+// Note that all this hangs off the component's body class, which is
+// only there if the scene can run (see iw4x-hero.gjs). So the banner
+// already has its final size when the scene arrives, and a browser
+// without WebGL 2 keeps the banner that core lays out.
+//
+@media (width >= 40rem) {
+  .iw4x-hero--enabled {
+    #main-outlet {
+      padding-block-start: 0;
+    }
+
+    .welcome-banner__wrap {
+      --d-welcome-banner-padding-top: calc(var(--space) * 18);
+      --d-welcome-banner-padding-bottom: calc(var(--space) * 32);
+      margin-block-start: 0;
+    }
+  }
+}
+
 // The scene's element lies at z-index -1 in the page's stacking
 // context, behind everything that follows it. That only holds while the
 // elements around it stay out of stacking contexts (with isolation,
@@ -46,14 +69,14 @@
   // the text and a fade into the page, both mixed in oklab.
   //
   // The fade has to stay straight. The browser keeps a wash's opacity
-  // in 8 bits, and so it changes in steps. Over the roughly 130px that
-  // the fade gets here, the steps come less than a pixel apart, which
-  // the eye doesn't pick out. An eased fade that creeps up on full
-  // strength stretches a step over many rows, and those show as bands.
+  // in 8 bits, and so it changes in steps. Over the roughly 220px that
+  // the fade gets here, the steps come about a pixel apart, which the
+  // eye doesn't pick out. An eased fade that creeps up on full strength
+  // stretches a step over many rows, and those show as bands.
   //
   // We make the pool's center a little darker than the website does
   // (66% against 60%), for some margin behind the title. With that, the
-  // worst that we measured in the dark scheme is 5.4:1 against the
+  // worst that we measured in the dark scheme is 5.7:1 against the
   // brightest pixel behind the title, where AAA asks 4.5:1 for text
   // that large. Note that we took one random frame per map, so another
   // frame could well come out a little brighter.

@@ -3,6 +3,7 @@
 
 import Component from "@glimmer/component";
 import { modifier } from "ember-modifier";
+import bodyClass from "discourse/helpers/body-class";
 import { attach, supported } from "../lib/hero-scene.js";
 
 // Host for the map scene (see lib/hero-scene.js).
@@ -15,7 +16,9 @@ import { attach, supported } from "../lib/hero-scene.js";
 // which takes the scene away again when Ember removes us.
 //
 // Without WebGL 2, and with the scene turned off, we render nothing at
-// all, and the banner stays as core draws it.
+// all, the body class included. The class is what gives the banner its
+// taller layout (see hero.scss), so the banner then stays as core lays
+// it out.
 //
 export default class Iw4xHero extends Component {
   scene = modifier((element) => attach(element, settings.hero_origin));
@@ -26,6 +29,7 @@ export default class Iw4xHero extends Component {
 
   <template>
     {{#if this.supported}}
+      {{bodyClass "iw4x-hero--enabled"}}
       <div aria-hidden="true" class="iw4x-hero" {{this.scene}}></div>
     {{/if}}
   </template>

@@ -376,13 +376,13 @@ class HeroScene {
   // the drawing buffer to match.
   //
   // The host's containing block is the banner's wrap, which sits in the
-  // page's content column and below the main outlet's top padding. We
-  // could take that padding away in the stylesheet, but that would move
-  // the banner, and we would rather leave core's layout alone. So we
-  // move the host out by the wrap's offsets instead: left to the
-  // viewport's edge and up to the outlet's top, which is where the
-  // header ends. Both offsets move with the page as it scrolls, so they
-  // only change when the layout does. The width is the document
+  // page's content column, so we move the host left by the wrap's
+  // offset. Upward we move it to the main outlet's top, which is where
+  // the header ends. The stylesheet moves the outlet's top padding into
+  // the wrap (see hero.scss), so that offset is normally nothing, but
+  // measuring it keeps the scene under the header whatever core does
+  // above the banner. Both offsets move with the page as it scrolls, so
+  // they only change when the layout does. The width is the document
   // element's client width, which leaves the scrollbar out, where the
   // viewport units would not.
   //
