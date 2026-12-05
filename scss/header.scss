@@ -24,3 +24,13 @@
     min-inline-size: 44px;
   }
 }
+
+// The site title's x (see iw4x-logo.gjs) takes the accent, which is
+// the website's lime in the dark scheme and dark green in the light
+// one. The website keeps the x black in its light scheme, since lime
+// on white is too faint to read, and the dark green is our answer to
+// the same problem.
+//
+.iw4x-logo__x {
+  color: var(--tertiary);
+}
