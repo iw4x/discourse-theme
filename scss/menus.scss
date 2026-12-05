@@ -27,6 +27,18 @@
   text-overflow: clip;
 }
 
+// The admin sidebar puts the name in an inner element that core sizes
+// to its text, so it still won't wrap. Core's rule is as specific as
+// ours, hence the html.
+//
+html
+  .sidebar-section-link-wrapper
+  .sidebar-section-link
+  .sidebar-section-link-content-text
+  .sidebar-section-label__text {
+  width: auto;
+}
+
 // For the same reason the categories in the hamburger menu go from
 // core's two columns to one, where a long name has the panel's width.
 //

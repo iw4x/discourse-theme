@@ -1,0 +1,109 @@
+// file      : scss/admin.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Admin pages.
+//
+// Core loads its admin stylesheet only once the admin area opens, and
+// so after ours, which means it wins every tie. That's why everything
+// here hangs off html.admin-area: the element puts us one ahead of
+// core's .admin-area selectors.
+//
+// The sidebar. Core paints the admin panel a shade lighter than the
+// page and leaves the footer in the page's color, so the panel ends in
+// a band with the page showing at its sides. We give the panel the
+// page's color instead. Core also marks the current link with a dark
+// accent fill. We use the accent for its text and keep only a faint
+// wash behind it, as with the active tab elsewhere, and drop the bold,
+// which on a long name like "Themes & components" no longer fits.
+//
+html.admin-area {
+  .sidebar-wrapper .admin-panel {
+    --d-sidebar-admin-background: var(--secondary);
+    --d-sidebar-footer-fade: var(--secondary);
+    --d-sidebar-highlight-background: var(--primary-100);
+    --d-sidebar-active-background: color-mix(
+      in oklab,
+      var(--tertiary) 14%,
+      var(--secondary)
+    );
+    --d-sidebar-active-color: var(--tertiary);
+    --d-sidebar-active-icon-color: var(--tertiary);
+    --d-sidebar-active-font-weight: normal;
+  }
+
+  .sidebar-footer-wrapper {
+    background: var(--secondary);
+  }
+
+  // The settings categories and the badge list mark the current item
+  // with a grey fill. We mark it as the sidebar does.
+  //
+  .admin-site-settings-category-nav a.active,
+  .admin-badge-list a.active {
+    background: color-mix(in oklab, var(--tertiary) 14%, var(--secondary));
+    color: var(--tertiary);
+  }
+
+  // The dashboard's box of problems starts with a grey band, the only
+  // one on the page. The box already has a border and a rule under the
+  // header, so the band adds nothing.
+  //
+  .db-site-advice__header {
+    background: transparent;
+  }
+
+  // The status labels in tables (passing, failing, up to date) put
+  // the status color on a darker fill in the same hue, which comes out
+  // at about 3.3:1 in the dark scheme. In plain text color they pass in
+  // both schemes, and the dot in front still carries the status. Core
+  // also rounds them into pills, which nothing else here is.
+  //
+  .d-table .status-label {
+    --d-border-radius: 0;
+
+    .status-label-text {
+      color: var(--primary);
+    }
+  }
+
+  // Core's checkboxes and radio buttons are 14px across, and with the
+  // label not always clickable that's the whole target. We make them
+  // 20px, which with the space around them gives the 24px that WCAG
+  // asks for at AA. The same goes for the log link next to a setting
+  // and the chips in a multiple choice field.
+  //
+  input:is([type="checkbox"], [type="radio"]) {
+    inline-size: 20px;
+    block-size: 20px;
+    accent-color: var(--tertiary);
+  }
+
+  .staff-action-log-link {
+    display: inline-grid;
+    place-content: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+  }
+
+  .d-multi-select-trigger__selected-item {
+    min-block-size: 24px;
+  }
+
+  // A check's target can be a long setting name with no space in it,
+  // which pushes the problem checks table past the page and scrolls
+  // the whole page sideways. So we let that column (the third) break
+  // anywhere. The status and the check's name keep their words whole.
+  //
+  .admin-problem-checks .d-table__cell:nth-child(3) {
+    overflow-wrap: anywhere;
+  }
+
+  // On a theme's page the setting rows are a grid with a 210px label
+  // column, but an older rule still sizes the label to 25%, of that
+  // column now, which leaves 53px and breaks "Color Palette" into
+  // "Palett" and "e".
+  //
+  .admin-customize-themes-show .theme.settings .setting-label {
+    width: auto;
+  }
+}
