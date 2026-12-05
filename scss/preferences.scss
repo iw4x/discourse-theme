@@ -1119,3 +1119,117 @@
   > li.user-nav__preferences-calendar-subscriptions {
   display: none;
 }
+
+// Change your profile picture.
+//
+// We space this dialog as topic.scss does the feature dialog, which
+// is 2em (36px) from every edge, the title in line with the content,
+// and the buttons under it without core's rule and grey band.
+//
+// Each choice becomes a bordered card at least 64px tall, and the
+// selected one gets the accent border and a faint accent wash. The card
+// as a whole picks the choice: the label stretches a transparent box
+// over the card, so the radio's 20px is not the only target. Its action
+// (refresh, upload) and the Gravatar link in the label sit above that
+// box, so a click on them still reaches them.
+//
+// When there is no picture yet core leaves an empty placeholder in the
+// picture column. We draw it as a dashed square, so that the text of
+// every card starts at the same place. On a narrow screen there is no
+// room for four columns, so the placeholder goes and the action moves
+// under the text, otherwise the email wraps a few letters per line.
+//
+.d-modal.avatar-selector-modal {
+  --iw4x-avatar-edge: clamp(1.5em, 5vw, 2em);
+
+  .d-modal__header:not(.--has-primary-action) {
+    padding-inline-start: var(--iw4x-avatar-edge);
+  }
+
+  .d-modal__body {
+    padding: var(--iw4x-avatar-edge);
+  }
+
+  .d-modal__footer {
+    padding: 0 var(--iw4x-avatar-edge) var(--iw4x-avatar-edge);
+    border-block-start: 0;
+    gap: var(--space-3);
+  }
+
+  .avatar-choice {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+    min-block-size: 4rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--content-border-color);
+    box-sizing: border-box;
+
+    &:not(:last-of-type) {
+      margin-block-end: var(--space-3);
+    }
+
+    &:has(> input:checked) {
+      border-color: var(--tertiary);
+      background: color-mix(in oklab, var(--tertiary) 8%, var(--secondary));
+    }
+
+    input[type="radio"] {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      margin: 0;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+    }
+
+    button,
+    label a {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (width < 40rem) {
+      > button,
+      > .avatar-uploader > button {
+        grid-column: 2 / -1;
+        justify-self: start;
+        margin: var(--space-2) 0 0;
+      }
+    }
+
+    .error {
+      position: relative;
+      z-index: 1;
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  label.radio {
+    position: static;
+    gap: var(--space-4);
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .avatar-placeholder {
+      block-size: var(--avatar-choice-size);
+      border: 1px dashed var(--primary-300);
+      box-sizing: border-box;
+
+      @media (width < 40rem) {
+        display: none;
+      }
+    }
+
+    span {
+      overflow-wrap: anywhere;
+    }
+  }
+}
