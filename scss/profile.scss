@@ -83,3 +83,123 @@
 .desktop-view .user-stream :is(.item, .user-stream-item) .excerpt {
   margin-inline-start: calc(48px + var(--space-2));
 }
+
+// User card.
+//
+// Core pulls the avatar 3.3em above the card, so that it overlaps the
+// top edge, and floats the status button over the avatar's corner as a
+// pill. With our square corners neither reads as intended: the avatar
+// covers the post under the card and the pill covers the avatar. So we
+// shrink the avatar to 6em and keep it inside the card. The status
+// button goes under it as a plain bordered button, which may take the
+// card's full width and wraps when even that is too narrow. The column
+// stays as wide as the avatar, otherwise the button would push the
+// names aside.
+//
+// The card gets the dialogs' 1.5em padding, and its rows 18px between
+// them. Core draws a 5px border in the card's background color, around
+// a translucent fill meant for the profile background. We drop both,
+// since without a background the fill only dims the text.
+//
+// The name is all lowercase more often than not, and core centers the
+// role icon on the whole line, which leaves it floating above the
+// letters. We put it on the baseline instead and then let it sink a
+// little below, so that it centers on the lowercase letters.
+// Core keeps the metadata items (when the user last posted, joined,
+// read) only 9px apart, little more than the space between a label
+// and its value inside one item, so they run together. We give them
+// 36px. The badges are links, and we make them 44px tall, the AAA
+// target size in WCAG.
+//
+// Note that core's rules here are as specific as ours would be with
+// the class, so we go through the card's id.
+//
+#user-card {
+  --avatar-width: 6em;
+  --avatar-margin: 0;
+
+  .card-content {
+    padding: 1.5em;
+    border: 0;
+    background: var(--secondary);
+  }
+
+  .card-row:not(.first-row) {
+    margin-block-start: var(--space-3);
+  }
+
+  .names__primary .user-profile-link {
+    align-items: baseline;
+
+    .d-icon {
+      position: relative;
+      inset-block-start: 0.08em;
+      block-size: 0.7em;
+      inline-size: auto;
+    }
+  }
+
+  .metadata {
+    gap: var(--space-1) var(--space-6);
+  }
+
+  .badge-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-block-size: 44px;
+      padding: 0 var(--space-3);
+      box-sizing: border-box;
+
+      img,
+      .d-icon {
+        inline-size: 1.25em;
+        block-size: 1.25em;
+      }
+    }
+  }
+
+  .first-row {
+    align-items: flex-start;
+
+    .user-card-avatar-wrapper {
+      flex: 0 0 var(--avatar-width);
+      inline-size: var(--avatar-width);
+    }
+
+    .names {
+      padding-inline-start: var(--space-4);
+    }
+  }
+
+  .user-status {
+    position: static;
+    transform: none;
+    max-width: 100cqi;
+    margin-block-start: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--content-border-color);
+    border-radius: 0;
+    background: var(--secondary);
+    box-shadow: none;
+    font-size: var(--font-0);
+
+    &.--empty .d-icon {
+      color: var(--primary-high);
+    }
+
+    &.--empty {
+      font-style: normal;
+    }
+
+    .user-status__description {
+      white-space: normal;
+      text-align: start;
+    }
+  }
+}
