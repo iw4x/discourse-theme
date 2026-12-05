@@ -321,3 +321,97 @@
     }
   }
 }
+
+// Feature this topic.
+//
+// The dialog has three sections (pin in the category, pin globally,
+// banner). Core opens each with a status line, such as "There are no
+// topics pinned in ...", and then a note that users can unpin a topic
+// for themselves. Both repeat from section to section and push the
+// controls down. We hide both, which leaves each section the sentence
+// that says what its control does, and then the control.
+//
+// In the two pin sections the button sits at the right, level with the
+// date field, and drops below it when the dialog is too narrow for
+// both (a phone's 320px, say). Core lays the field out in its form
+// kit, which gives it 200px, and "Select a timeframe" then wraps onto
+// two lines, so here the medium width is the large one (325px). The
+// field's control group also keeps an empty label with a 5px margin
+// above the dropdown and a 9px margin below it, which would put the
+// dropdown out of line with the button. The banner section has no
+// field, and its button goes to the right as well.
+//
+// The spacing nests, each level larger than the one inside it. The
+// sentence above a control says what the control does, so it sits
+// 24px from it. Sections are then 2em (36px) from the rules between
+// them and from the dialog's edges, all four, with the title in line
+// with the text. Core leaves 18px at the top and the bottom and 27px at
+// the sides, less than we put between sections, which would make the
+// content look pressed against the frame. On a narrow screen the edges
+// shrink with the viewport, down to core's 1.5em.
+//
+// The category name in a sentence is a category badge, which core sets
+// at 16px inside the 18px sentence, so it reads as smaller than the
+// words around it. Here the name belongs to the sentence, so it takes
+// the sentence's size.
+//
+.d-modal.feature-topic {
+  --form-kit-medium-input: var(--form-kit-large-input);
+  --iw4x-feature-edge: clamp(1.5em, 5vw, 2em);
+
+  .d-modal__header:not(.--has-primary-action) {
+    padding-inline-start: var(--iw4x-feature-edge);
+  }
+
+  .feature-section__description {
+    > p {
+      margin-block: 0 var(--space-4);
+    }
+
+    > p:nth-of-type(-n + 2):not(.feature-section__pin-message) {
+      display: none;
+    }
+
+    > p:has(> .btn:only-child) {
+      display: flex;
+      justify-content: flex-end;
+      margin-block-end: 0;
+    }
+  }
+
+  form.feature-section .feature-section__description {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-3);
+    align-items: flex-start;
+
+    > p {
+      flex-basis: 100%;
+      margin-block-end: 0;
+    }
+
+    > .form-kit__button {
+      margin-inline-start: auto;
+    }
+  }
+
+  .pin-until .control-group {
+    margin-block-end: 0;
+
+    > label {
+      margin-block-end: 0;
+    }
+  }
+
+  .d-modal__body {
+    padding: var(--iw4x-feature-edge);
+  }
+
+  hr {
+    margin-block: var(--iw4x-feature-edge);
+  }
+
+  .d-modal__body .badge-category__wrapper {
+    font-size: inherit;
+  }
+}
