@@ -67,7 +67,8 @@ acceptance("iw4x | hero", function (needs) {
   test("draws the scene behind the banner", async function (assert) {
     await visit("/");
 
-    assert.dom(".welcome-banner .iw4x-hero").exists();
+    assert.dom(".welcome-banner").exists();
+    assert.dom("body > .iw4x-hero").exists("hosted in the body");
     assert.dom(".iw4x-hero").hasAttribute("aria-hidden", "true");
     assert.dom(document.body).hasClass("iw4x-hero--enabled");
 

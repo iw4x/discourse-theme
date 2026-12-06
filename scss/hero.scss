@@ -30,19 +30,21 @@
   }
 }
 
-// The scene's element lies at z-index -1 in the page's stacking
-// context, behind everything that follows it. That only holds while the
-// elements around it stay out of stacking contexts (with isolation,
-// say). The element would then paint above content that core doesn't
-// position, such as the toolbar under the banner.
+// The scene's element. It sits in the body (see iw4x-hero.gjs), and at
+// z-index -1 it paints behind everything else on the page.
 //
-// The element ends 24px above the wrap's bottom edge, so that the scene
-// has faded out before the toolbar starts, with a little room to spare.
-// It fades in once the script has drawn the first frame (data-ready).
+// The page is its containing block, so it spans the window from edge to
+// edge, and the script sets its top and height to cover the banner (see
+// place() in hero-scene.js). It ends 24px above the wrap's bottom edge,
+// so that the scene has faded out before the toolbar starts, with a
+// little room to spare. The script takes that length from the bottom
+// margin. The element fades in once the script has drawn the first frame
+// (data-ready).
 //
 .iw4x-hero {
   position: absolute;
-  inset-block: 0 var(--space-4); // The script moves the top edge.
+  inset-inline: 0;
+  margin-block-end: var(--space-4); // Read by the script.
   z-index: -1;
   overflow: hidden;
   pointer-events: none;

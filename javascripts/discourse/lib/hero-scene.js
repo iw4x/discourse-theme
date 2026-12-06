@@ -113,8 +113,8 @@ export function supported(origin) {
 let current = null;
 
 // Show the scene in host and return the function that takes it away
-// again. The host must be absolutely positioned, with the banner's wrap
-// as its containing block (see resize()).
+// again. The host has to be absolutely positioned against the page (see
+// place()).
 //
 export function attach(host, origin) {
   current ??= new HeroScene(origin);
@@ -147,6 +147,7 @@ export function reset() {
 class HeroScene {
   origin;
   host = null;
+  wrap = null; // The banner's wrap (see place()).
   canvas = null;
   scene = null; // What createScene() returned.
   shot = null;
@@ -195,9 +196,19 @@ class HeroScene {
       clearTimeout(this.timer);
     }
 
+    // Watch what the host's place depends on, which is the banner's wrap
+    // and, for the window's width, the document. Then place the host right
+    // away, since request() goes by whether the host is displayed.
+    //
     this.host = host;
-    this.resizeObserver.observe(host);
+    this.wrap = document.querySelector(".welcome-banner__wrap");
     this.resizeObserver.observe(document.documentElement);
+
+    if (this.wrap) {
+      this.resizeObserver.observe(this.wrap);
+    }
+
+    this.place();
     this.intersectionObserver.observe(host);
 
     if (this.state === "ready") {
@@ -218,6 +229,7 @@ class HeroScene {
     this.intersectionObserver.disconnect();
     delete host.dataset.ready;
     this.host = null;
+    this.wrap = null;
     this.visible = false;
 
     this.timer = setTimeout(() => this.dispose(), disposeDelay);
@@ -238,7 +250,7 @@ class HeroScene {
 
   // Start loading if the host is displayed. Core hides the banner on
   // narrow screens, and there we would download several megabytes for
-  // nothing. If the host shows up later, the resize observer calls us
+  // nothing. If the banner shows up later, the resize observer calls us
   // again.
   //
   // We then wait for the browser to be idle, so that the scene doesn't
@@ -372,19 +384,51 @@ class HeroScene {
     this.dispose();
   }
 
-  // Stretch the host across the viewport and up to the header, and size
-  // the drawing buffer to match.
+  // Lay the host over the banner and return true. While the banner is
+  // hidden, hide the host as well and return false.
   //
-  // The host's containing block is the banner's wrap, which sits in the
-  // page's content column, so we move the host left by the wrap's
-  // offset. Upward we move it to the main outlet's top, which is where
-  // the header ends. The stylesheet moves the outlet's top padding into
-  // the wrap (see hero.scss), so that offset is normally nothing, but
-  // measuring it keeps the scene under the header whatever core does
-  // above the banner. Both offsets move with the page as it scrolls, so
-  // they only change when the layout does. The width is the document
-  // element's client width, which leaves the scrollbar out, where the
-  // viewport units would not.
+  // The stylesheet keeps the host across the window (see iw4x-hero.gjs),
+  // and so only its top and height are ours to set. The top is the main
+  // outlet's, which is where the header ends. The stylesheet moves the
+  // outlet's top padding into the wrap (see hero.scss), so that is
+  // normally the wrap's top as well, but going by the outlet keeps the
+  // scene under the header whatever core puts above the banner. The
+  // bottom is a little above the wrap's, so that the scene has faded out
+  // before the toolbar under the banner starts. The stylesheet sets that
+  // room as the host's bottom margin, which does nothing to a host whose
+  // top and height are set, and which we only read for its length.
+  //
+  // Both edges are in page coordinates, which scrolling doesn't change,
+  // so the host only needs placing when the layout changes. Note that
+  // core hides the banner on narrow screens, and the host, being outside
+  // the banner, then has to be hidden as well.
+  //
+  place() {
+    const host = this.host;
+    const wrap = this.wrap?.getBoundingClientRect();
+    const outlet = document
+      .querySelector("#main-outlet")
+      ?.getBoundingClientRect();
+
+    if (!wrap || !outlet || !this.wrap.getClientRects().length) {
+      host.hidden = true;
+      return false;
+    }
+
+    const gap = parseFloat(getComputedStyle(host).marginBlockEnd) || 0;
+    const top = outlet.top + window.scrollY;
+    const bottom = wrap.bottom + window.scrollY - gap;
+
+    host.hidden = false;
+    host.style.top = `${top}px`;
+    host.style.height = `${Math.max(0, bottom - top)}px`;
+
+    return true;
+  }
+
+  // Place the host (see place()) and size the drawing buffer to match.
+  // The host's width is the page's, which leaves the scrollbar out, where
+  // the viewport units would not.
   //
   // Note that the field of view has to be set before setSize(), which
   // is what updates the camera's projection. The pixel ratio cap is the
@@ -397,19 +441,16 @@ class HeroScene {
       return;
     }
 
+    if (!this.place()) {
+      return;
+    }
+
     if (this.state !== "ready") {
       this.request();
       return;
     }
 
-    const block = host.offsetParent?.getBoundingClientRect();
-    const outlet = host.closest("#main-outlet")?.getBoundingClientRect();
-    const w = document.documentElement.clientWidth;
-
-    host.style.left = `${block ? -block.left : 0}px`;
-    host.style.top = `${block && outlet ? outlet.top - block.top : 0}px`;
-    host.style.width = `${w}px`;
-
+    const w = host.clientWidth;
     const h = host.clientHeight;
 
     if (!w || !h || (w === this.size.w && h === this.size.h)) {

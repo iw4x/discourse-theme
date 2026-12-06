@@ -8,12 +8,19 @@ import { attach, supported } from "../lib/hero-scene.js";
 
 // Host for the map scene (see lib/hero-scene.js).
 //
-// We render into the outlet below the search field, which places us
-// inside the banner's wrap. Core positions the wrap, which makes it our
-// containing block, and the scene stretches us out from there (see
-// resize() in hero-scene.js). The modifier hands our element to the
-// scene, and the function that it returns is the modifier's teardown,
-// which takes the scene away again when Ember removes us.
+// We are rendered into the outlet below the search field, inside the banner
+// (see api-initializers/hero.gjs), and the host goes into the body from there.
+// The banner sits in the content column, which moves whenever the sidebar
+// comes and goes. A host inside it would move along, and the scene would then
+// have to measure the move and undo it, a frame late. In the body the page is
+// the host's containing block, so the stylesheet alone keeps the host across
+// the window (see hero.scss), and the scene only follows the banner's top and
+// height (see place() in hero-scene.js). Glimmer still removes the host along
+// with us.
+//
+// The modifier hands the host to the scene and returns the function that
+// takes the scene away again, which Ember calls as the modifier's
+// teardown.
 //
 // Without WebGL 2, and with the scene turned off, we render nothing at
 // all, the body class included. The class is what gives the banner its
@@ -27,10 +34,16 @@ export default class Iw4xHero extends Component {
     return settings.hero_enabled && supported(settings.hero_origin);
   }
 
+  get body() {
+    return document.body;
+  }
+
   <template>
     {{#if this.supported}}
       {{bodyClass "iw4x-hero--enabled"}}
-      <div aria-hidden="true" class="iw4x-hero" {{this.scene}}></div>
+      {{#in-element this.body insertBefore=null}}
+        <div aria-hidden="true" class="iw4x-hero" {{this.scene}}></div>
+      {{/in-element}}
     {{/if}}
   </template>
 }
