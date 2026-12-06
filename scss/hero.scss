@@ -47,8 +47,19 @@
 // since the sidebar sticks to the window's top and is as tall as the
 // window.
 //
+// On this page the sidebar also opens and closes at once, without core's
+// slide. During the slide core moves the content column a little in each
+// frame, and on closing it takes the sidebar's content out right away,
+// so that an empty panel slides away. The margin would then have to go
+// over to the scene in one step somewhere in the slide, and it looks
+// wrong wherever that step falls. Core times its two sidebar transitions
+// (the grid's and the header wrap's) with --d-sidebar-animation-time,
+// which makes a zero there the simplest way to turn them off.
+//
 @media (width >= 40rem) {
   .iw4x-hero--enabled {
+    --d-sidebar-animation-time: 0s;
+
     #main-outlet-wrapper > .sidebar-wrapper {
       box-shadow: -50vw 0 0 50vw var(--d-sidebar-background);
     }
