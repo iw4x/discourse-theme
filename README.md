@@ -35,8 +35,31 @@ pnpm lint
 ```
 
 Note that the stylesheets are compiled by Discourse when the theme is
-installed and updated, and so a change is best checked on a running forum
-(the theme's preview in the admin interface works for that as well).
+installed and updated, and so a change is best checked on a running forum.
+The `tools/ff.py` script does that without a push: it uploads the working
+tree to the forum as a separate theme, `IW4x (preview)`, which visitors never
+get, and opens the forum with that theme in Firefox, signed in as an admin
+with the API key in `~/.config/iw4x-forum/api-key`. It needs Python 3 and
+Firefox, nothing else:
+
+```
+tools/ff.py --view                     # look at /latest in a window
+tools/ff.py --view /t/welcome/1        # look at another page
+tools/ff.py --shot latest.png          # save a screenshot instead
+tools/ff.py --live --view              # look at the live theme
+```
+
+The scripts in `tools/checks/` test the theme in the page, each with its own
+assertions, and `ff.py` exits with a non-zero status if one of them fails. It
+also prints a warning for every request that fails and every error that the
+page reports:
+
+```
+tools/ff.py --run tools/checks/hero-sidebar.js
+tools/ff.py --headed --run tools/checks/hero-sidebar.js   # in a window
+```
+
+See the comment at the top of `tools/ff.py` for details.
 
 ## License
 
