@@ -30,6 +30,36 @@
   }
 }
 
+// The scene spans the whole window (see place() in hero-scene.js), and core
+// paints the sidebar opaque. So with the sidebar open the scene would also
+// show in the margin to the sidebar's left, and the sidebar would cut the map
+// in two like a slab. What we do is have it paint that margin as well, with a
+// shadow in its background color that reaches to the window's left edge, so
+// that the two read as one panel. A shadow follows the sidebar wherever core
+// lays it out, and unlike a pseudo-element it isn't clipped by the sidebar's
+// overflow. It is a trick, admittedly, but one that takes a single property.
+// Once the sidebar is closed, core keeps its empty wrapper in the page, which
+// then has to paint nothing.
+//
+// Note that the shadow also reaches up and down by half the window's
+// width. Core keeps the header above the sidebar, so the header hides
+// the part above. The part below lies under the window's bottom edge,
+// since the sidebar sticks to the window's top and is as tall as the
+// window.
+//
+@media (width >= 40rem) {
+  .iw4x-hero--enabled {
+    #main-outlet-wrapper > .sidebar-wrapper {
+      box-shadow: -50vw 0 0 50vw var(--d-sidebar-background);
+    }
+
+    &:not(.has-sidebar-page) #main-outlet-wrapper > .sidebar-wrapper {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+}
+
 // The scene's element. It sits in the body (see iw4x-hero.gjs), and at
 // z-index -1 it paints behind everything else on the page.
 //
