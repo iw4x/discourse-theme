@@ -401,3 +401,93 @@ $auth-two-column-min: 54rem;
     }
   }
 }
+
+// The page that visitors see while the forum requires a login.
+//
+// Core serves it as a static page and wraps the welcome message in a
+// card that floats centered on a gray page, with a drop shadow and
+// rounded corners. There is a rule under the logo as well, which
+// goes with the card. All of that reads as a dialog over some page
+// behind it, while for now it is the only page that a visitor gets.
+// So the message becomes the page itself, on our background color
+// from edge to edge and with the logo above it, as iw4x.io does it.
+//
+// Note that core's stylesheet for this page appears to come after
+// ours, as it does on the admin pages (see admin-pages.scss), so at
+// equal specificity its rules win. The extra html in our selector is
+// what makes ours more specific.
+//
+// There are no buttons while the forum is closed. Sign-ups are off,
+// so a visitor has no account to sign in with, and staff use /login,
+// which still serves the whole form. Note that this rule doesn't know
+// whether the forum is open, only that it requires a login. If the
+// forum ever stays private after it opens, the buttons will have to
+// come back.
+//
+html body.static-login {
+  background-color: var(--secondary);
+
+  // Core puts this page in the forum's normal grid, where the outlet is
+  // a narrow column at the left edge. Here the outlet is the window.
+  //
+  #main-outlet-wrapper {
+    display: block;
+    max-inline-size: none;
+    padding: 0;
+  }
+
+  #main-outlet {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  .body-page {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-block-size: 100dvh;
+    max-inline-size: none;
+    margin: 0;
+    padding: var(--space-6);
+  }
+
+  .login-welcome {
+    gap: var(--space-6);
+    max-inline-size: 30rem;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .logo-container {
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    border: none;
+  }
+
+  .site-logo {
+    max-inline-size: 12rem;
+  }
+
+  .login-welcome__title {
+    h1 {
+      margin: 0 0 var(--space-3);
+      font-size: var(--font-up-4);
+    }
+
+    p {
+      margin: 0;
+      color: var(--primary-high);
+    }
+  }
+
+  .login-welcome__description:empty {
+    display: none;
+  }
+
+  .body-page-button-container {
+    display: none;
+  }
+}
