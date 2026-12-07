@@ -8,6 +8,12 @@
 // the title opens the topic. Every other control in the row sits
 // above that layer and gets the 44px target area.
 //
+// The thumbnail cards in the Workshop (see workshop.scss) are the
+// exception. The component stretches their image link over the whole
+// image, so it is a big target already, and the target area's
+// position: relative would shrink it back to an empty inline box,
+// which leaves the image with no size at all.
+//
 .topic-list {
   .main-link {
     position: relative;
@@ -19,7 +25,7 @@
     }
   }
 
-  .topic-list-item :is(a, button):not(.title),
+  .topic-list-item :is(a, button):not(.title, .topic-list-thumbnail > a),
   th button,
   .bulk-select {
     @include target-area;
