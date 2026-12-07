@@ -23,15 +23,16 @@
   --category-badge-border-radius: 0;
 }
 
-// Nearly, since a few elements hard-code their radius and ignore the
-// tokens. Avatars are the obvious case, where core rounds the picture
-// into a circle. Note that the rules that do this vary from one place
-// to the next, some of them quite specific, and we would rather not
-// chase each one. So the reset is !important.
+// Nearly, because a few elements set their radius themselves and
+// ignore the tokens. Core does this in many places, some of them with
+// rather specific rules, and matching each rule seems hopeless, so we
+// override them all with !important.
 //
-img.avatar,
-.avatar-wrapper,
-.avatar-flair,
+// Avatars are not on the list. People are used to round avatars on a
+// forum (COGA 4.2.2), and a round picture marks out a person among
+// all the square boxes. The flair that core lays over an avatar's
+// corner is shaped to go with it, so it stays round too.
+//
 .badge-group,
 .badge-notification,
 .timeline-container .topic-timeline .timeline-handle {
