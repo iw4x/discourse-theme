@@ -1,0 +1,85 @@
+// file      : scss/workshop.scss
+// license   : GNU GPL v3, see accompanying LICENSE.md file
+
+// Workshop grid.
+//
+// None of this markup is core's. The Workshop category's topic list is
+// rendered by the Topic List Thumbnails theme component (a child of our
+// theme, with the category in its grid_categories setting), which
+// turns every row into a card with the topic's first image at the top.
+// The component styles the cards for a look that isn't ours, so we
+// restyle them here as the bordered panels used elsewhere in the
+// theme and leave the markup alone.
+//
+.topic-list.topic-thumbnails-grid {
+  // Let the grid decide how many cards fit, with each at least 18rem
+  // wide. In a 1600px window that comes out at three, and on a phone at
+  // one, so nothing scrolls sideways at 320px (1.4.10).
+  //
+  .topic-list-body {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+  }
+
+  // By default each card is 250px high, and the title sits over the
+  // image's lower part on a panel that lets the picture show through.
+  // A long title runs out of room there, and text over a busy picture
+  // is hard to read (COGA 4.4.11). So the card grows to fit its content
+  // and the title moves to a row under the image, together with its
+  // tags. The poster and the time since the last activity share the
+  // bottom row.
+  //
+  // For the border we use the 300 gray, which stands at 3.5:1 against
+  // the background in both schemes (see color.scss), above the 3:1 that
+  // WCAG wants for component edges (1.4.11).
+  //
+  .topic-list-item {
+    grid-template:
+      "image image" auto
+      "title title" 1fr
+      "posters activity" auto
+      / 1fr auto;
+    block-size: auto;
+    border: 1px solid var(--primary-300);
+    background: var(--secondary);
+  }
+
+  // We expect mostly game screenshots here, and those are usually 16:9,
+  // so the image box has that shape. The component letterboxes a
+  // picture of another shape over a blurred copy of itself, which looks
+  // fine to us. Note also that the box takes its size from the card's
+  // width alone, before the image loads, so the cards don't jump around
+  // as the images come in (COGA 4.5.1).
+  //
+  // The component positions the images absolutely, and the blurred one
+  // overhangs its box by a few pixels on purpose (presumably to hide
+  // the blur's soft edge). Without a positioned box that clips them,
+  // the two spill into the title.
+  //
+  .topic-list-thumbnail {
+    position: relative;
+    overflow: hidden;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  // The translucent panel mentioned above is the background of these
+  // cells.
+  //
+  .main-link {
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    background: none;
+  }
+
+  :is(.posters, .activity) {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    background: none;
+  }
+
+  // The component puts the avatar at its cell's far end, which in our
+  // layout lands mid-card.
+  //
+  .posters {
+    justify-content: start;
+  }
+}
